@@ -25,7 +25,7 @@
   class FeedError extends Error {constructor(code, message, status) {super(message || friendly[code] || '외부 데이터 오류'); this.name = 'FeedError'; this.code=code; this.httpStatus=status ?? null;}}
   function kstDate(input) { const d = new Date(input); if (!Number.isFinite(+d)) throw new Error('날짜가 올바르지 않습니다.'); return new Intl.DateTimeFormat('en-CA',{timeZone:ZONE,year:'numeric',month:'2-digit',day:'2-digit'}).format(d); }
   function kstTime(input){const d=new Date(input);return new Intl.DateTimeFormat('ko-KR',{timeZone:ZONE,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(d)+' KST';}
-  function buildUrl(){const p = new URLSearchParams({latitude:String(GEO.latitude),longitude:String(GEO.longitude),current:VARIABLES.join(','),timezone:ZONE,wind_speed_unit:'ms',forecast_days:'1'});return 'https://api.open-meteo.com/v1/forecast?'+p;}
+  function buildUrl(){const p = new URLSearchParams({latitude:String(GEO.latitude),longitude:String(GEO.longitude),current:VARIABLES.join(','),timezone:ZONE,wind_speed_unit:'ms',hourly:'temperature_2m,weather_code,is_day',forecast_hours:'8',forecast_days:'2'});return 'https://api.open-meteo.com/v1/forecast?'+p;}
   function number(n,min,max,name){if(typeof n!=='number'||!Number.isFinite(n)||n<min||n>max)throw new FeedError('SCHEMA',`유효하지 않은 ${name} 데이터입니다.`);return n;}
   function validateWeather(data){
     if(!data||typeof data!=='object'||Array.isArray(data)||data.timezone!==ZONE||!data.current||typeof data.current!=='object') throw new FeedError('SCHEMA');
