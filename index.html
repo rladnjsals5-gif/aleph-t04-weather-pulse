@@ -3,28 +3,43 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#0c1523">
+  <meta name="theme-color" content="#151d51">
   <meta name="description" content="WEATHER PULSE - 공개 날씨 데이터의 실시간 상태, 오류 복구, KST 기록을 검증하는 대시보드">
   <title>WEATHER PULSE | T04 실시간 외부 데이터 모니터링</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="mobile-theme.css">
   <script defer src="core.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
 <a href="#main" class="skip-link">본문으로 바로가기</a>
 <div class="shell">
-<header class="topbar">
-  <div class="brand"><div class="brandmark" aria-hidden="true"><span></span><span></span><span></span><span></span></div><div><strong>WEATHER <span>PULSE</span></strong><small>SKT ALEPH · T04 MONITORING BOARD</small></div></div>
-  <div class="header-right"><span class="tiny-dot" aria-hidden="true"></span><span>Public API / NO KEY</span><span class="divider-vertical"></span><span>SEOUL · KST</span></div>
+<header class="topbar" id="top">
+  <a href="#today" class="brand" aria-label="WEATHER PULSE 홈으로">
+   <div class="brandmark" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+   <div><strong>WEATHER <span>PULSE</span></strong><small>서울의 날씨와 데이터 상태를 한눈에</small></div>
+  </a>
+  <nav class="top-nav" aria-label="주요 메뉴">
+   <a href="#today">홈</a><a href="#forecast">시간별 예보</a><a href="#monitoring">실시간 기록</a><a href="#records">날짜 비교</a><a href="#lab">오류 검증</a>
+  </nav>
+  <div class="header-right"><span class="tiny-dot" aria-hidden="true"></span><span id="headerHealth">조회 전</span><span class="divider-vertical"></span><span>SEOUL · KST</span></div>
 </header>
 <main id="main">
- <section class="hero">
-  <div>
-   <p class="eyebrow">EXTERNAL DATA MONITORING <span>· LIVE MODEL</span></p>
-   <h1>서울의 지금을, <em>정확하게 기록하다.</em></h1>
-   <p class="hero-desc">공개 날씨 데이터의 정상·실패·복구 상태를 구분하고 마지막 정상 데이터를 보존합니다. 같은 KST 날짜의 기록은 하루 한 건만 남깁니다.</p>
+ <section class="hero" id="today" aria-label="서울의 현재 날씨">
+  <div class="hero-copy">
+   <p class="eyebrow"><span class="hero-live-dot" aria-hidden="true"></span> OPEN-METEO · REAL DATA</p>
+   <p class="hero-location"><span aria-hidden="true">⌖</span> 서울특별시 <span class="location-sub">대한민국 · KST</span></p>
+   <div class="hero-temperature"><span id="metricTemperature">--</span><span class="degree">°C</span></div>
+   <h1 id="heroCondition">실제 날씨 조회 전</h1>
+   <p id="metricTemperatureNote" class="hero-note">↻ 지금 조회를 눌러 실제 기온을 확인하세요.</p>
+   <div class="hero-foot"><span id="heroObservedTime">API 기준 시각 · 조회 전</span><span id="heroDataBadge" class="hero-data-badge waiting">대기</span></div>
   </div>
-  <div class="hero-aside"><span class="data-chip">데이터 위치 <b>서울특별시</b></span><span class="data-chip">갱신 주기 <b>15분</b></span><span class="data-chip">기록 시간대 <b>Asia/Seoul</b></span></div>
+  <div class="hero-illustration" aria-hidden="true">
+   <div class="sky-orbit sky-orbit-one"></div><div class="sky-orbit sky-orbit-two"></div>
+   <div class="sky-star star-one">✦</div><div class="sky-star star-two">✧</div><div class="sky-star star-three">✦</div>
+   <div id="weatherArtwork" class="weather-artwork night"><div class="moon-disc"></div><div class="weather-cloud cloud-back"></div><div class="weather-cloud cloud-front"></div><span id="weatherArtworkGlyph" class="weather-glyph">☁</span></div>
+  </div>
+  <p class="hero-disclaimer">현재 날씨는 모델 기반 정보이며, 관측소 실측치가 아닙니다.</p>
  </section>
  <section class="status-panel" aria-label="모니터링 상태">
   <div class="state-main"><div id="statusIcon" class="state-icon waiting" aria-hidden="true">◷</div><div><span class="section-kicker">SOURCE HEALTH</span><div class="state-title-row"><h2 id="statusTitle">데이터 연결 준비 중</h2><span id="statusBadge" class="state-badge waiting">대기</span></div><p id="statusDescription">실제 API로 데이터를 조회하여 상태를 확인합니다.</p></div></div>
@@ -37,15 +52,20 @@
   <div><span>마지막 성공 시각</span><strong id="successTime">—</strong></div>
   <div><span>기준 날짜 · KST</span><strong id="currentKstDate">—</strong></div>
  </section>
- <div class="section-head"><div><p class="eyebrow">01 / REAL WEATHER DATA</p><h2>현재 기상 지표</h2></div><p>관측소 실측치가 아닌 모델 기반 현재 날씨 · 단위 포함</p></div>
+ <div class="section-head metrics-head"><div><p class="eyebrow">01 / REAL WEATHER DATA</p><h2>현재 날씨 지표</h2></div><p>실제 API 응답 기준 · 기온은 위 카드에 표시</p></div>
  <section class="metric-grid" aria-label="현재 데이터 지표">
-  <article class="metric major"><span class="metric-label">기온 <small>TEMPERATURE</small></span><div class="metric-value"><span id="metricTemperature">--</span><small>°C</small></div><div class="metric-foot" id="metricTemperatureNote">조회 전</div><span class="metric-decoration">°</span></article>
+  
   <article class="metric"><span class="metric-label">체감온도 <small>FEELS LIKE</small></span><div class="metric-value"><span id="metricFeels">--</span><small>°C</small></div><div class="metric-foot">모델 기반 체감온도</div></article>
   <article class="metric"><span class="metric-label">상대 습도 <small>HUMIDITY</small></span><div class="metric-value"><span id="metricHumidity">--</span><small>%</small></div><div class="metric-foot">대기 중 상대 습도</div></article>
   <article class="metric"><span class="metric-label">풍속 <small>WIND</small></span><div class="metric-value"><span id="metricWind">--</span><small>m/s</small></div><div class="metric-foot">지상 10m 기준</div></article>
   <article class="metric"><span class="metric-label">강수량 <small>PRECIPITATION</small></span><div class="metric-value"><span id="metricRain">--</span><small>mm</small></div><div class="metric-foot">최근 기상 모델 기준</div></article>
  </section>
- <div class="dashboard-grid">
+ <section class="panel forecast-panel" id="forecast" aria-label="시간별 날씨 예보">
+  <div class="panel-head"><div><p class="eyebrow">02 / HOURLY FORECAST</p><h2>시간별 예보 <span class="forecast-subtitle">다음 6시간</span></h2></div><span class="count-chip">모델 예보 · KST</span></div>
+  <div id="hourlyForecast" class="forecast-loading" aria-live="polite">실제 Open-Meteo 응답을 기다리고 있습니다. 예보를 임의로 만들지 않습니다.</div>
+  <p id="hourlyForecastNote" class="forecast-note">현재 관측 모델과 별개의 시간별 예보입니다. 정상 API 조회 후 표시됩니다.</p>
+ </section>
+ <div class="dashboard-grid" id="monitoring">
  <section class="panel" aria-label="조회 시계열">
   <div class="panel-head"><div><p class="eyebrow">02 / LIVE FETCH TIMELINE</p><h2>실제 조회값 변화</h2></div><span id="sampleCount" class="count-chip">0회 조회</span></div>
   <p class="panel-intro">같은 날 여러 번 조회한 실제 성공 기록은 누적됩니다. 첫 두 성공 기록의 차이를 확인할 수 있습니다.</p>
@@ -53,7 +73,7 @@
   <div id="sameDayNotice" class="note-line">같은 날짜의 성공 기록을 2건 확보하면 변화량을 보여줍니다.</div>
   <div class="table-scroll"><table><thead><tr><th>실제 조회 시각(KST)</th><th>기온</th><th>습도</th><th>풍속</th><th>결과</th></tr></thead><tbody id="recentSamples"><tr><td colspan="5" class="empty-table">아직 조회한 기록이 없습니다.</td></tr></tbody></table></div>
  </section>
- <section class="panel" aria-label="KST 날짜별 기록과 변화 비교">
+ <section class="panel" id="records" aria-label="KST 날짜별 기록과 변화 비교">
   <div class="panel-head"><div><p class="eyebrow">03 / DAY-OVER-DAY</p><h2>KST 날짜별 최초 기록</h2></div><span id="dayCount" class="count-chip">0일</span></div>
   <p class="panel-intro">서로 다른 실제 KST 날짜의 첫 성공 조회값을 1건씩 저장합니다. 동일 날짜 새로고침으로 일별 기록을 늘리지 않습니다.</p>
   <div class="day-over-day" id="dayCompare"><div class="placeholder">서로 다른 KST 날짜의 정상 데이터가 2건 쌓이면 자동 비교합니다.</div></div>
@@ -66,7 +86,7 @@
   <p class="panel-intro">실제 API의 오류와 성공 이벤트만 기록합니다. 모의 테스트 결과는 이 목록에 저장하지 않습니다.</p>
   <div id="eventLog" class="event-log"><div class="placeholder">아직 수집 이력이 없습니다.</div></div>
  </section>
- <section class="test-section" aria-labelledby="test-title">
+ <section class="test-section" id="lab" aria-labelledby="test-title">
   <div class="section-head"><div><p class="eyebrow">05 / REPRODUCIBLE TESTS</p><h2 id="test-title">과제 검증 실험실</h2></div><span class="test-mode-badge">모의 데이터 · 실제 기록에 미반영</span></div>
   <p class="test-explainer">테스트 모드는 실제 API를 호출하지 않습니다. 장애 상황을 고정 입력으로 재현하며, 기존 실제 기록 및 마지막 정상값을 절대 덮어쓰지 않습니다.</p>
   <div class="test-grid">
@@ -74,12 +94,18 @@
    <div class="panel test-panel"><div class="panel-head"><h3>KST 일별 중복 방지</h3><span class="count-chip">CARD 4</span></div><p class="panel-intro">테스트용 가상시계로 같은 날짜 2회 → 다음 날짜 1회 조회를 재현합니다. 실사용 날짜 기록은 변경하지 않습니다.</p><button id="runClockTests" type="button" class="primary stretch">▶ 가상시계 날짜 테스트</button><div id="clockSummary" class="test-summary">검사 전</div><div id="clockResults" class="test-results"></div><button id="downloadClockCsv" type="button" class="outline stretch" disabled>↓ 날짜 검증 증빙 CSV</button></div>
   </div>
  </section>
- <section class="security-panel" aria-labelledby="security-title">
+ <section class="security-panel" id="security" aria-labelledby="security-title">
   <div class="section-head"><div><p class="eyebrow">06 / TRANSPARENCY</p><h2 id="security-title">출처·요청·보안 점검</h2></div><span class="test-mode-badge neutral">인증키 불필요</span></div>
   <div class="security-grid"><div><h3>외부 호출 정보</h3><p>실시간 요청은 브라우저에서 HTTPS로 Open-Meteo에 직접 전송합니다. Authorization 헤더, API 키, 쿠키 및 개인정보를 전송하지 않습니다.</p><code id="apiPreview">https://api.open-meteo.com/v1/forecast</code></div><div><h3>확인 방법</h3><p>Chrome 개발자 도구(F12) → Network에서 <code>forecast</code>를 검색하세요. 요청 URL, 헤더, 응답에 비밀키가 없어야 합니다. 실제 응답이 와야 정상으로 표시합니다.</p><p>서비스 이용: 비상업·출처 표시 조건 <a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener noreferrer">Open-Meteo 공식 약관 ↗</a></p></div><div><h3>저장 및 개인정보</h3><p>공개 날씨 수치·조회 시각만 이 브라우저의 LocalStorage에 저장합니다. 이름·위치 추적·연락처·인증정보를 수집하지 않습니다. 기상 값은 모델 추정치이며 관측소 실측치가 아닙니다.</p><button id="downloadJson" type="button" class="outline">↓ 실제 기록 JSON 백업</button></div></div>
  </section>
  <footer><div><strong>WEATHER PULSE</strong><p>SKT ALEPH · T04 · public data monitor · client-side only</p></div><div class="footer-links"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data by Open-Meteo.com · CC BY 4.0 ↗</a><span>Asia/Seoul (KST) · 교육용 비상업 프로젝트</span></div></footer>
 </main>
+<nav class="bottom-nav" aria-label="모바일 빠른 메뉴">
+ <a href="#today"><span aria-hidden="true">⌂</span>홈</a>
+ <a href="#forecast"><span aria-hidden="true">◷</span>예보</a>
+ <a href="#records"><span aria-hidden="true">▥</span>기록</a>
+ <a href="#lab"><span aria-hidden="true">⚙</span>검증</a>
+</nav>
 </div>
 </body>
 </html>
