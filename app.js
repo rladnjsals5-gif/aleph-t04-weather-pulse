@@ -37,6 +37,10 @@ function renderStatus(){
  E('successTime').textContent=dateLabel(state.lastSuccess?.at);
  E('currentKstDate').textContent=C.kstDate(Date.now());
  E('refreshButton').disabled=busy;
+ E('headerHealth').textContent=o.kind==='fresh'?'정상 조회':o.kind==='stale'?'STALE · 과거 값':o.kind==='error'?'API 오류':'조회 대기';
+ E('heroDataBadge').textContent=o.status;
+ E('heroDataBadge').className='hero-data-badge '+o.kind;
+ document.body.dataset.feed=o.kind;
  const sec=Math.max(0,Math.ceil((nextAt-Date.now())/1000));
  E('refreshCountdown').textContent=busy?'진행 중 · 응답 대기':sec?'다음 자동 조회: '+Math.floor(sec/60)+'분 '+String(sec%60).padStart(2,'0')+'초 후':'자동 조회 대기 중';
 }
@@ -44,6 +48,83 @@ function renderMetrics(){const data=state.lastSuccess?.values;
  displayVal('metricTemperature',data?.temperature);displayVal('metricFeels',data?.feelsLike);displayVal('metricHumidity',data?.humidity,0);displayVal('metricWind',data?.wind);displayVal('metricRain',data?.precipitation);
  E('metricTemperatureNote').textContent=!data?'첫 조회 전':C.freshness(state,Date.now())==='stale'?'마지막 성공값 · STALE':'최근 조회 정상 · '+data.providerTime.slice(11);
 }
+
+/* The hourly preview is optional. It never changes the six required current fields
+   or manufactures historical measurements. Only validated actual API rows render. */
+function readHourlyForecast(data,providerTime){
+ const h=data?.hourly;
+ if(!h||!Array.isArray(h.time)||!Array.isArray(h.temperature_2m)||!Array.isArray(h.weather_code))return [];
+ const startHour=providerTime.slice(0,13);
+ const start=h.time.findIndex(x=>typeof x==='string'&&x.slice(0,13)>=startHour);
+ if(start<0)return [];
+ const result=[];
+ for(let i=start;i<Math.min(h.time.length,start+6);i++){
+  const time=h.time[i],temperature=h.temperature_2m[i],code=h.weather_code[i],day=h.is_day?.[i];
+  if(typeof time!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(time)||typeof temperature!=='number'||!Number.isFinite(temperature)||temperature< -100||temperature>65||typeof code!=='number'||!Number.isInteger(code)||code<0||code>99)return [];
+  result.push({time,temperature,code,isDay:day===0?false:day===1?true:null});
+ }
+ return result;
+}
+function weatherInfo(code,isDay){
+ if(code===0)return {label:'맑음',type:'clear',icon:isDay===false?'🌙':'☀️'};
+ if(code===1||code===2)return {label:'대체로 맑음',type:'cloudy',icon:isDay===false?'🌙':'🌤️'};
+ if(code===3)return {label:'흐림',type:'cloudy',icon:'☁️'};
+ if(code===45||code===48)return {label:'안개',type:'cloudy',icon:'🌫️'};
+ if(code>=51&&code<=57)return {label:'이슬비',type:'rain',icon:'🌦️'};
+ if(code>=61&&code<=67)return {label:'비',type:'rain',icon:'🌧️'};
+ if(code>=71&&code<=77)return {label:'눈',type:'snow',icon:'❄️'};
+ if(code>=80&&code<=82)return {label:'소나기',type:'rain',icon:'🌧️'};
+ if(code>=85&&code<=86)return {label:'눈 소나기',type:'snow',icon:'❄️'};
+ if(code>=95)return {label:'뇌우',type:'storm',icon:'⛈️'};
+ return {label:'날씨 정보',type:'cloudy',icon:'☁️'};
+}
+function renderHero(){
+ const data=state.lastSuccess?.values;
+ E('heroObservedTime').textContent=data?.providerTime?'API 기준 시각 · '+data.providerTime+' KST':'API 기준 시각 · 조회 전';
+ if(!data){E('heroCondition').textContent='실제 날씨 조회 전';E('weatherArtwork').className='weather-artwork neutral cloudy';E('weatherArtworkGlyph').textContent='';return;}
+ const forecast=data.hourlyPreview||[];
+ const daylight=forecast.length?forecast[0].isDay:null;
+ const condition=weatherInfo(data.weatherCode,daylight);
+ E('heroCondition').textContent=condition.label;
+ E('weatherArtwork').className='weather-artwork '+(daylight===true?'day':daylight===false?'night':'neutral')+' '+condition.type;
+ E('weatherArtworkGlyph').textContent=['rain','snow','storm'].includes(condition.type)?condition.icon:'';
+}
+function renderForecast(){
+ const parent=E('hourlyForecast');clear(parent);
+ const rows=state.lastSuccess?.values?.hourlyPreview||[];
+ const note=E('hourlyForecastNote');
+ if(rows.length===0){
+  safeText(parent,'p',state.lastSuccess?'시간별 예보를 받을 수 없어 임의의 수치를 표시하지 않습니다. 현재 날씨 및 기록은 정상 표시됩니다.':'실제 Open-Meteo 데이터를 조회하면 시간별 예보가 표시됩니다.','placeholder');
+  note.textContent='시간별 예보는 모델 예측값이며 실측 기록이 아닙니다.';return;
+ }
+ const stale=C.freshness(state,Date.now())==='stale';
+ const wrapper=document.createElement('div');wrapper.className='forecast-scroller';
+ const grid=document.createElement('div');grid.className='forecast-grid';
+ rows.forEach((r,i)=>{
+  const card=document.createElement('div');card.className='forecast-hour';
+  const info=weatherInfo(r.code,r.isDay);
+  safeText(card,'strong',i===0?'현재 시간대':r.time.slice(11,16)+' KST');
+  safeText(card,'span',info.icon,'weather-hour-icon');
+  safeText(card,'span',fmt(r.temperature)+'°C','hour-temperature');
+  safeText(card,'span',info.label,'hour-weather');
+  grid.append(card);
+ });
+ wrapper.append(grid);
+ if(rows.length>1){
+  const width=696,height=80,left=56,right=56,top=10,bottom=10;
+  const low=Math.min(...rows.map(r=>r.temperature))-1,high=Math.max(...rows.map(r=>r.temperature))+1;
+  const x=i=>left+(width-left-right)*i/(rows.length-1);
+  const y=n=>top+(high-n)*(height-top-bottom)/(high-low||1);
+  const svg=makeSvg('svg',{viewBox:'0 0 '+width+' '+height,class:'forecast-trend',role:'img','aria-label':'실제 API 예보 기온 추이'});
+  const line=rows.map((r,i)=>(i?'L':'M')+x(i)+' '+y(r.temperature)).join(' ');
+  svg.append(makeSvg('path',{d:line,fill:'none',stroke:'#c3cbff','stroke-width':'3.5','stroke-linecap':'round','stroke-linejoin':'round'}));
+  rows.forEach((r,i)=>svg.append(makeSvg('circle',{cx:x(i),cy:y(r.temperature),r:4.4,fill:'#f5f7ff'})));
+  wrapper.append(svg);
+ }
+ parent.append(wrapper);
+ note.textContent=(stale?'마지막 정상 조회의 시간별 예보(STALE) · ':'')+'Open-Meteo 실제 응답의 앞으로 6개 시간대 · 모델 예측, 현재값과 구분 · KST';
+}
+
 function clear(parent){parent.replaceChildren();}
 function makeSvg(tag,attrs){const node=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [key,value] of Object.entries(attrs||{}))node.setAttribute(key,String(value));return node;}
 function renderChart(){
@@ -58,8 +139,8 @@ function renderChart(){
  let d=readings.map((v,i)=>(i===0?'M':'L')+x(i)+' '+y(vals[i])).join(' ');
  const gradient=makeSvg('defs');gradient.innerHTML='<linearGradient id="tempGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5de4c9" stop-opacity=".30"/><stop offset="100%" stop-color="#5de4c9" stop-opacity="0"/></linearGradient>';svg.append(gradient);
  svg.append(makeSvg('path',{d:d+` L ${x(readings.length-1)} ${height-bottom} L ${x(0)} ${height-bottom} Z`,fill:'url(#tempGradient)'}));
- svg.append(makeSvg('path',{d,fill:'none',stroke:'#71ead0','stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round'}));
- readings.forEach((v,i)=>{svg.append(makeSvg('circle',{cx:x(i),cy:y(vals[i]),r:readings.length===1?6:4,fill:'#9af9de',stroke:'#113c35','stroke-width':2}));});
+ svg.append(makeSvg('path',{d,fill:'none',stroke:'#c5caff','stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round'}));
+ readings.forEach((v,i)=>{svg.append(makeSvg('circle',{cx:x(i),cy:y(vals[i]),r:readings.length===1?6:4,fill:'#eeeaff',stroke:'#303b79','stroke-width':2}));});
  const note=makeSvg('text',{x:left,y:height-10,fill:'#8ca4b9','font-size':12});note.textContent='첫 '+C.kstTime(readings[0].at).slice(0,-4);svg.append(note);
  const note2=makeSvg('text',{x:width-right,y:height-10,fill:'#8ca4b9','font-size':12,'text-anchor':'end'});note2.textContent='최근 '+C.kstTime(readings[readings.length-1].at).slice(0,-4);svg.append(note2);
  parent.append(svg);
@@ -86,7 +167,7 @@ function renderDays(){E('dayCount').textContent=state.daily.length+'일';const b
 }
 function renderEvents(){E('errorCount').textContent='오류 '+state.events.filter(x=>x.event==='ERROR').length+'회';const box=E('eventLog');clear(box);if(!state.events.length){safeText(box,'div','기록된 성공 또는 실패 이벤트가 없습니다.','placeholder');return;}
  state.events.slice(-10).reverse().forEach(event=>{const r=document.createElement('div');r.className='event '+(event.event==='ERROR'?'error':'success');safeText(r,'span',C.kstTime(event.at),'event-time');safeText(r,'strong',event.event==='ERROR'?'오류 · '+event.code:'조회 성공','event-type');safeText(r,'span',event.note,'event-desc');box.append(r);});}
-function render(){renderStatus();renderMetrics();renderSamples();renderDays();renderEvents();}
+function render(){renderStatus();renderMetrics();renderHero();renderForecast();renderSamples();renderDays();renderEvents();}
 function weatherError(err,aborted){if(err instanceof C.FeedError)return err;if(aborted||err?.name==='AbortError')return new C.FeedError('TIMEOUT');if(navigator.onLine===false)return new C.FeedError('OFFLINE');return new C.FeedError('NETWORK');}
 async function requestLive({manual=false}={}){
  const now=Date.now();if(busy)return;
@@ -100,7 +181,7 @@ async function requestLive({manual=false}={}){
   if(result.status===401||result.status===403)throw new C.FeedError('UNAUTHORIZED',null,result.status);
   if(result.status===429)throw new C.FeedError('RATE_LIMIT',null,result.status);
   if(!result.ok)throw new C.FeedError('HTTP',null,result.status);
-  const body=await result.json();const values=C.validateWeather(body);
+  const body=await result.json();const values=C.validateWeather(body);values.hourlyPreview=readHourlyForecast(body,values.providerTime);
   state=C.saveSuccess(state,values,new Date().toISOString());persist();nextAt=Date.now()+REFRESH;
  }catch(error){const e=weatherError(error,didTimeout);state=C.saveFailure(state,e,new Date().toISOString());persist();nextAt=Date.now()+C.nextRetryMs(state.consecutiveErrors);}
  finally{clearTimeout(timer);busy=false;render();}
