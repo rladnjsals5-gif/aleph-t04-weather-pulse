@@ -263,3 +263,6 @@ body[data-feed="error"] .hero-data-badge{color:#ffc4ce}
  .status-panel .state-main{max-width:100%}
  .metric-grid .metric-foot{line-height:1.5}
 }
+
+.forecast-present{width:100%;min-width:0;max-width:100%;overflow:hidden}
+.forecast-present .forecast-scroller{width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden}
