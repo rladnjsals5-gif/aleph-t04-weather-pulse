@@ -82,7 +82,7 @@ function renderHero(){
  const data=state.lastSuccess?.values;
  E('heroObservedTime').textContent=data?.providerTime?'API 기준 시각 · '+data.providerTime+' KST':'API 기준 시각 · 조회 전';
  if(!data){E('heroCondition').textContent='실제 날씨 조회 전';E('weatherArtwork').className='weather-artwork neutral cloudy';E('weatherArtworkGlyph').textContent='';return;}
- const forecast=data.hourlyPreview||[];
+ const forecast=Array.isArray(data.hourlyPreview)?data.hourlyPreview:[];
  const daylight=forecast.length?forecast[0].isDay:null;
  const condition=weatherInfo(data.weatherCode,daylight);
  E('heroCondition').textContent=condition.label;
@@ -91,7 +91,8 @@ function renderHero(){
 }
 function renderForecast(){
  const parent=E('hourlyForecast');clear(parent);
- const rows=state.lastSuccess?.values?.hourlyPreview||[];
+ const rows=Array.isArray(state.lastSuccess?.values?.hourlyPreview)?state.lastSuccess.values.hourlyPreview:[];
+ parent.className=rows.length?'forecast-present':'forecast-loading';
  const note=E('hourlyForecastNote');
  if(rows.length===0){
   safeText(parent,'p',state.lastSuccess?'시간별 예보를 받을 수 없어 임의의 수치를 표시하지 않습니다. 현재 날씨 및 기록은 정상 표시됩니다.':'실제 Open-Meteo 데이터를 조회하면 시간별 예보가 표시됩니다.','placeholder');
