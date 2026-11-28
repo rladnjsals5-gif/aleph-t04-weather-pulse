@@ -45,13 +45,6 @@
   <div class="state-main"><div id="statusIcon" class="state-icon waiting" aria-hidden="true">◷</div><div><span class="section-kicker">SOURCE HEALTH</span><div class="state-title-row"><h2 id="statusTitle">데이터 연결 준비 중</h2><span id="statusBadge" class="state-badge waiting">대기</span></div><p id="statusDescription">실제 API로 데이터를 조회하여 상태를 확인합니다.</p></div></div>
   <div class="state-controls"><button id="refreshButton" class="primary" type="button">↻ 지금 조회</button><span class="small-note" id="refreshCountdown">다음 자동 조회 대기 중</span></div>
  </section>
- <section class="stats-bar" aria-label="수집 메타데이터">
-  <div><span>데이터 출처</span><strong><a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener noreferrer">Open-Meteo ↗</a></strong></div>
-  <div><span>API 기준 시각</span><strong id="providerTime">—</strong></div>
-  <div><span>마지막 조회 시각</span><strong id="attemptTime">—</strong></div>
-  <div><span>마지막 성공 시각</span><strong id="successTime">—</strong></div>
-  <div><span>기준 날짜 · KST</span><strong id="currentKstDate">—</strong></div>
- </section>
  <div class="section-head metrics-head"><div><p class="eyebrow">01 / REAL WEATHER DATA</p><h2>현재 날씨 지표</h2></div><p>실제 API 응답 기준 · 기온은 위 카드에 표시</p></div>
  <section class="metric-grid" aria-label="현재 데이터 지표">
   
@@ -64,6 +57,13 @@
   <div class="panel-head"><div><p class="eyebrow">02 / HOURLY FORECAST</p><h2>시간별 예보 <span class="forecast-subtitle">다음 6시간</span></h2></div><span class="count-chip">모델 예보 · KST</span></div>
   <div id="hourlyForecast" class="forecast-loading" aria-live="polite">실제 Open-Meteo 응답을 기다리고 있습니다. 예보를 임의로 만들지 않습니다.</div>
   <p id="hourlyForecastNote" class="forecast-note">현재 관측 모델과 별개의 시간별 예보입니다. 정상 API 조회 후 표시됩니다.</p>
+ </section>
+ <section class="stats-bar" aria-label="수집 메타데이터">
+  <div><span>데이터 출처</span><strong><a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener noreferrer">Open-Meteo ↗</a></strong></div>
+  <div><span>API 기준 시각</span><strong id="providerTime">—</strong></div>
+  <div><span>마지막 조회 시각</span><strong id="attemptTime">—</strong></div>
+  <div><span>마지막 성공 시각</span><strong id="successTime">—</strong></div>
+  <div><span>기준 날짜 · KST</span><strong id="currentKstDate">—</strong></div>
  </section>
  <div class="dashboard-grid" id="monitoring">
  <section class="panel" aria-label="조회 시계열">
