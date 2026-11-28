@@ -81,24 +81,69 @@
   <button id="downloadHistory" type="button" class="outline stretch">↓ 실제 수집 기록 CSV 저장</button>
  </section>
  </div>
- <section class="panel audit-panel" aria-label="실패와 복구 이력">
-  <div class="panel-head"><div><p class="eyebrow">04 / ERROR & RECOVERY</p><h2>상태 변경 이력</h2></div><span class="count-chip" id="errorCount">오류 0회</span></div>
-  <p class="panel-intro">실제 API의 오류와 성공 이벤트만 기록합니다. 모의 테스트 결과는 이 목록에 저장하지 않습니다.</p>
-  <div id="eventLog" class="event-log"><div class="placeholder">아직 수집 이력이 없습니다.</div></div>
- </section>
- <section class="test-section" id="lab" aria-labelledby="test-title">
-  <div class="section-head"><div><p class="eyebrow">05 / REPRODUCIBLE TESTS</p><h2 id="test-title">과제 검증 실험실</h2></div><span class="test-mode-badge">모의 데이터 · 실제 기록에 미반영</span></div>
-  <p class="test-explainer">테스트 모드는 실제 API를 호출하지 않습니다. 장애 상황을 고정 입력으로 재현하며, 기존 실제 기록 및 마지막 정상값을 절대 덮어쓰지 않습니다.</p>
-  <div class="test-grid">
-   <div class="panel test-panel"><div class="panel-head"><h3>5가지 오류 유형 + 복구</h3><span class="count-chip">CARD 3</span></div><p class="panel-intro">지연, 인증 실패, 호출 제한, 오프라인, 응답 형식 변경. 복구 후에도 과거 성공 기록이 남는지 확인합니다.</p><button id="runFailureTests" type="button" class="primary stretch">▶ 장애 5종 + 복구 자동 검사</button><div id="failureSummary" class="test-summary">검사 전</div><div id="failureResults" class="test-results"></div><button id="downloadFailureCsv" type="button" class="outline stretch" disabled>↓ 장애 재현 증빙 CSV</button></div>
-   <div class="panel test-panel"><div class="panel-head"><h3>KST 일별 중복 방지</h3><span class="count-chip">CARD 4</span></div><p class="panel-intro">테스트용 가상시계로 같은 날짜 2회 → 다음 날짜 1회 조회를 재현합니다. 실사용 날짜 기록은 변경하지 않습니다.</p><button id="runClockTests" type="button" class="primary stretch">▶ 가상시계 날짜 테스트</button><div id="clockSummary" class="test-summary">검사 전</div><div id="clockResults" class="test-results"></div><button id="downloadClockCsv" type="button" class="outline stretch" disabled>↓ 날짜 검증 증빙 CSV</button></div>
-  </div>
- </section>
- <section class="security-panel" id="security" aria-labelledby="security-title">
-  <div class="section-head"><div><p class="eyebrow">06 / TRANSPARENCY</p><h2 id="security-title">출처·요청·보안 점검</h2></div><span class="test-mode-badge neutral">인증키 불필요</span></div>
-  <div class="security-grid"><div><h3>외부 호출 정보</h3><p>실시간 요청은 브라우저에서 HTTPS로 Open-Meteo에 직접 전송합니다. Authorization 헤더, API 키, 쿠키 및 개인정보를 전송하지 않습니다.</p><code id="apiPreview">https://api.open-meteo.com/v1/forecast</code></div><div><h3>확인 방법</h3><p>Chrome 개발자 도구(F12) → Network에서 <code>forecast</code>를 검색하세요. 요청 URL, 헤더, 응답에 비밀키가 없어야 합니다. 실제 응답이 와야 정상으로 표시합니다.</p><p>서비스 이용: 비상업·출처 표시 조건 <a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener noreferrer">Open-Meteo 공식 약관 ↗</a></p></div><div><h3>저장 및 개인정보</h3><p>공개 날씨 수치·조회 시각만 이 브라우저의 LocalStorage에 저장합니다. 이름·위치 추적·연락처·인증정보를 수집하지 않습니다. 기상 값은 모델 추정치이며 관측소 실측치가 아닙니다.</p><button id="downloadJson" type="button" class="outline">↓ 실제 기록 JSON 백업</button></div></div>
- </section>
- <footer><div><strong>WEATHER PULSE</strong><p>SKT ALEPH · T04 · public data monitor · client-side only</p></div><div class="footer-links"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data by Open-Meteo.com · CC BY 4.0 ↗</a><span>Asia/Seoul (KST) · 교육용 비상업 프로젝트</span></div></footer>
+ <section class="panel audit-panel simplified-panel" aria-label="실제 조회 상태 기록">
+   <div class="panel-head"><div><p class="eyebrow">04 / CONNECTION HISTORY</p><h2>연결 기록</h2></div><span class="count-chip" id="errorCount">오류 0회</span></div>
+   <p class="simple-explain">날씨 정보를 가져올 때 성공했는지, 오류가 났는지 기록합니다. 오류가 나도 마지막 정상 날씨는 지우지 않습니다.</p>
+   <details class="simple-details">
+    <summary>조회 및 오류 기록 자세히 보기 <span class="summary-hint">눌러서 펼치기</span></summary>
+    <div class="details-inner"><p class="small-help">여기는 <strong>실제로 발생한 조회 결과만</strong> 기록합니다. 아래의 연습 검사는 포함되지 않습니다.</p>
+     <div id="eventLog" class="event-log"><div class="placeholder">아직 수집 이력이 없습니다.</div></div>
+    </div>
+   </details>
+  </section>
+
+  <section class="test-section simplified-tests" id="lab" aria-labelledby="test-title">
+   <div class="section-head"><div><p class="eyebrow">05 / SAFETY CHECK</p><h2 id="test-title">앱이 잘 작동하는지 검사</h2></div><span class="test-mode-badge">연습용 검사 · 실제 기록 보존</span></div>
+   <p class="simple-explain">날씨 서비스를 일부러 느리게 하거나 오류가 난 것처럼 <strong>가상 상황을 만들어</strong> 확인합니다. 내 실제 날씨 기록은 변경하지 않습니다.</p>
+   <div class="simple-checklist">
+    <div class="simple-check-item"><span class="simple-step">①</span><div><strong>인터넷에 문제가 생겨도 괜찮을까?</strong><small>5가지 오류와 복구를 시험하고, 마지막 정상값이 남는지 확인합니다.</small></div></div>
+    <div class="simple-check-item"><span class="simple-step">②</span><div><strong>같은 날 여러 번 조회해도 날짜 기록은 1개일까?</strong><small>테스트용 시계를 움직여 하루 1건 저장되는지 확인합니다.</small></div></div>
+   </div>
+   <button id="runAllTests" type="button" class="primary simple-run-button">✓ 두 가지 한 번에 검사하기</button>
+   <p id="allTestSummary" class="simple-overall-status" role="status" aria-live="polite">아직 검사하지 않았습니다. 버튼을 누르면 자동으로 확인합니다.</p>
+   <details class="simple-details" id="testDetails">
+    <summary>검사 결과 자세히 보기 · 제출용 CSV 저장 <span class="summary-hint">펼치기</span></summary>
+    <div class="details-inner">
+     <div class="test-grid">
+      <div class="panel test-panel">
+       <div class="panel-head"><h3>① 오류 5종 + 복구 검사</h3><span class="count-chip">과제 카드 3</span></div>
+       <p class="panel-intro">인터넷이 느리거나 끊겼을 때, 잘못된 응답이 왔을 때, 복구했을 때를 확인합니다.</p>
+       <button id="runFailureTests" type="button" class="outline stretch">이 검사만 다시 실행</button>
+       <div id="failureSummary" class="test-summary">검사 전</div>
+       <div id="failureResults" class="test-results"></div>
+       <button id="downloadFailureCsv" type="button" class="outline stretch" disabled>↓ 오류·복구 검사 CSV 저장</button>
+      </div>
+      <div class="panel test-panel">
+       <div class="panel-head"><h3>② 날짜별 저장 검사</h3><span class="count-chip">과제 카드 4</span></div>
+       <p class="panel-intro">같은 날 2번 조회하면 하루 기록 1건, 다음 날 조회하면 2건이 되는지 확인합니다.</p>
+       <button id="runClockTests" type="button" class="outline stretch">이 검사만 다시 실행</button>
+       <div id="clockSummary" class="test-summary">검사 전</div>
+       <div id="clockResults" class="test-results"></div>
+       <button id="downloadClockCsv" type="button" class="outline stretch" disabled>↓ 날짜 검사 CSV 저장</button>
+      </div>
+     </div>
+     <p class="small-help">이 검사는 정해진 예시 데이터로 실행됩니다. <strong>실제 서로 다른 KST 날짜 2일의 조회 기록</strong>은 별도로 모아야 합니다.</p>
+    </div>
+   </details>
+  </section>
+
+  <section class="security-panel simplified-security" id="security" aria-labelledby="security-title">
+   <div class="section-head"><div><p class="eyebrow">06 / DATA & PRIVACY</p><h2 id="security-title">날씨 데이터는 어디서 올까요?</h2></div><span class="test-mode-badge neutral">API 키 불필요</span></div>
+   <div class="source-summary"><span class="source-symbol" aria-hidden="true">☁</span>
+    <div><strong>Open-Meteo의 공개 날씨 데이터</strong><p>회원가입이나 비밀키 없이 HTTPS로 가져옵니다. 조회한 날씨와 시각은 <strong>내 브라우저에만 저장</strong>됩니다.</p></div>
+   </div>
+   <details class="simple-details security-details">
+    <summary>출처·비밀키·저장 방법 자세히 보기 <span class="summary-hint">펼치기</span></summary>
+    <div class="details-inner">
+     <div class="security-grid">
+      <div><h3>① 어디에서 날씨를 받아오나요?</h3><p>브라우저가 Open-Meteo의 공개 API에 직접 요청합니다. 날씨 수치는 관측소 실측값이 아니라 모델 기반 추정값입니다.</p><code id="apiPreview">https://api.open-meteo.com/v1/forecast</code></div>
+      <div><h3>② 비밀키가 새어 나가지는 않나요?</h3><p>이 서비스는 API 키가 필요하지 않습니다. Chrome에서 F12 → Network → <code>forecast</code>로 실제 요청 URL과 헤더를 확인할 수 있습니다.</p><p>이용 조건: 비상업·출처 표시 · <a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener noreferrer">Open-Meteo 이용 약관 ↗</a></p></div>
+      <div><h3>③ 기록은 어디에 남나요?</h3><p>온도와 조회 시각 등의 공개 날씨 정보를 브라우저의 LocalStorage에 저장합니다. 이름·연락처·비밀번호는 수집하지 않습니다.</p><button id="downloadJson" type="button" class="outline">↓ 내 날씨 기록 JSON 백업</button></div>
+     </div>
+    </div>
+   </details>
+  </section>
+  <footer><div><strong>WEATHER PULSE</strong><p>SKT ALEPH · T04 · public data monitor · client-side only</p></div><div class="footer-links"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data by Open-Meteo.com · CC BY 4.0 ↗</a><span>Asia/Seoul (KST) · 교육용 비상업 프로젝트</span></div></footer>
 </main>
 <nav class="bottom-nav" aria-label="모바일 빠른 메뉴">
  <a href="#today"><span aria-hidden="true">⌂</span>홈</a>
