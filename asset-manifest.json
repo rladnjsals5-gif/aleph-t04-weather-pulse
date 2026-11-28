@@ -1,0 +1,52 @@
+{
+  "name": "T04 custom fixture asset manifest",
+  "kind": "independent-testing-fixtures",
+  "items": [
+    {
+      "file": "fixtures/D1-A.json",
+      "sizeBytes": 729,
+      "sha256": "ac918e25411ac3cfca6171ecb4fd284c2e55ec005b679b227d7776bf31a12216"
+    },
+    {
+      "file": "fixtures/D1-B.json",
+      "sizeBytes": 736,
+      "sha256": "eca1edf72a6a2a6db9841e1ec9d58240e9566fa1323e6d3f8c79a5bbd7b6c2be"
+    },
+    {
+      "file": "fixtures/D2-A.json",
+      "sizeBytes": 725,
+      "sha256": "4e56500c2e2a29cac7533df72e9a7cfcdcb2489a354b234c4e22c49b3bd1251b"
+    },
+    {
+      "file": "fixtures/FAIL-403.json",
+      "sizeBytes": 115,
+      "sha256": "115962d18dcdef8886d5dccb505838d44f050047eeddb531cb266adccefd35dc"
+    },
+    {
+      "file": "fixtures/FAIL-429.json",
+      "sizeBytes": 113,
+      "sha256": "cd9acc6c2d0b0c2e15ea762e179be242e247fc203fce626c65dc6f3ce6a4e987"
+    },
+    {
+      "file": "fixtures/FAIL-delay.json",
+      "sizeBytes": 148,
+      "sha256": "5dfcd8ac0a305aacd42a85cb07d8f4cc4bf4c464ff045e0845b7db7ff54c04a2"
+    },
+    {
+      "file": "fixtures/FAIL-offline.json",
+      "sizeBytes": 92,
+      "sha256": "079bf1de47d1f4576fe0b90f43a62206cef9258550afdab1d38ea79942fc5c1b"
+    },
+    {
+      "file": "fixtures/FAIL-schema.json",
+      "sizeBytes": 228,
+      "sha256": "7ef44ef167e9af57824166817faf059213b1ae164f162ac85b18df81e73f993d"
+    },
+    {
+      "file": "fixtures/RECOVER-D2.json",
+      "sizeBytes": 729,
+      "sha256": "4ecabe53a8f3e2868c3449070ce9d368bcfb4ae47d8af9927b2a11687daec9ad"
+    }
+  ],
+  "count": 9
+}

@@ -1,0 +1,28 @@
+{
+  "kind": "success",
+  "description": "가상 2026-11-28 첫 정상값 (실제 데이터 아님)",
+  "capturedAt": "2026-11-28T05:00:00.000Z",
+  "payload": {
+    "latitude": 37.57,
+    "longitude": 126.98,
+    "timezone": "Asia/Seoul",
+    "current_units": {
+      "time": "iso8601",
+      "temperature_2m": "°C",
+      "apparent_temperature": "°C",
+      "relative_humidity_2m": "%",
+      "wind_speed_10m": "m/s",
+      "precipitation": "mm",
+      "weather_code": "wmo code"
+    },
+    "current": {
+      "time": "2026-11-28T14:00",
+      "temperature_2m": 7.6,
+      "apparent_temperature": 5.5,
+      "relative_humidity_2m": 68,
+      "wind_speed_10m": 2.7,
+      "precipitation": 0,
+      "weather_code": 3
+    }
+  }
+}

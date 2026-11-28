@@ -1,0 +1,28 @@
+{
+  "kind": "success",
+  "description": "같은 KST 날짜 두 번째 정상값 (실제 데이터 아님)",
+  "capturedAt": "2026-11-28T09:00:00.000Z",
+  "payload": {
+    "latitude": 37.57,
+    "longitude": 126.98,
+    "timezone": "Asia/Seoul",
+    "current_units": {
+      "time": "iso8601",
+      "temperature_2m": "°C",
+      "apparent_temperature": "°C",
+      "relative_humidity_2m": "%",
+      "wind_speed_10m": "m/s",
+      "precipitation": "mm",
+      "weather_code": "wmo code"
+    },
+    "current": {
+      "time": "2026-11-28T18:00",
+      "temperature_2m": 8.5,
+      "apparent_temperature": 5.5,
+      "relative_humidity_2m": 65,
+      "wind_speed_10m": 2.7,
+      "precipitation": 0,
+      "weather_code": 3
+    }
+  }
+}

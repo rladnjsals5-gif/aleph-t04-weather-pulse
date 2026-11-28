@@ -1,0 +1,126 @@
+{
+  "generatedAt": "2026-11-28T09:27:58.403Z",
+  "source": "Local deterministic node tests, not real two-day API evidence",
+  "tests": [
+    {
+      "name": "01 API 주소가 HTTPS 공개 URL",
+      "result": "PASS"
+    },
+    {
+      "name": "02 요청에 비밀키/토큰 없음",
+      "result": "PASS"
+    },
+    {
+      "name": "03 API 요청 timezone Asia/Seoul",
+      "result": "PASS"
+    },
+    {
+      "name": "04 실제 6개 기상변수 요청",
+      "result": "PASS"
+    },
+    {
+      "name": "05 고정자료 9종 존재",
+      "result": "PASS"
+    },
+    {
+      "name": "06 SHA-256 자산 manifest 전체 일치",
+      "result": "PASS"
+    },
+    {
+      "name": "07 정상 응답 D1-A 검증",
+      "result": "PASS"
+    },
+    {
+      "name": "08 정상 응답 D1-B 검증",
+      "result": "PASS"
+    },
+    {
+      "name": "09 정상 응답 D2-A 검증",
+      "result": "PASS"
+    },
+    {
+      "name": "10 온도 유효값 범위 검사",
+      "result": "PASS"
+    },
+    {
+      "name": "11 스키마 필드 누락 실패",
+      "result": "PASS"
+    },
+    {
+      "name": "12 기준 KST 날짜 UTC 변환",
+      "result": "PASS"
+    },
+    {
+      "name": "13 같은 날짜 첫 성공 1건",
+      "result": "PASS"
+    },
+    {
+      "name": "14 같은 날짜 다시 성공 일별 1건",
+      "result": "PASS"
+    },
+    {
+      "name": "15 날짜 최초 기록 불변",
+      "result": "PASS"
+    },
+    {
+      "name": "16 다음 KST 날짜 신규 기록",
+      "result": "PASS"
+    },
+    {
+      "name": "17 두 날짜 기온 값 비교",
+      "result": "PASS"
+    },
+    {
+      "name": "18 실제 샘플 3건 누적",
+      "result": "PASS"
+    },
+    {
+      "name": "19 실패 유형 TIMEOUT",
+      "result": "PASS"
+    },
+    {
+      "name": "20 실패 유형 403",
+      "result": "PASS"
+    },
+    {
+      "name": "21 실패 유형 429",
+      "result": "PASS"
+    },
+    {
+      "name": "22 실패 유형 OFFLINE",
+      "result": "PASS"
+    },
+    {
+      "name": "23 실패 시 마지막 성공값 유지",
+      "result": "PASS"
+    },
+    {
+      "name": "24 인증 거부 분류",
+      "result": "PASS"
+    },
+    {
+      "name": "25 자동 재시도 지수 backoff",
+      "result": "PASS"
+    },
+    {
+      "name": "26 고정 장애 5종 + 복구 6 PASS",
+      "result": "PASS"
+    },
+    {
+      "name": "27 모의시계 같은 날 2회/다음날 1회",
+      "result": "PASS"
+    },
+    {
+      "name": "28 복구 후 stale 초기화",
+      "result": "PASS"
+    },
+    {
+      "name": "29 앱 소스에 개인 API 비밀키 없음",
+      "result": "PASS"
+    },
+    {
+      "name": "30 페이지가 정적 스크립트/CSS만 사용",
+      "result": "PASS"
+    }
+  ]
+}

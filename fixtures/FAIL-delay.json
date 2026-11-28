@@ -1,0 +1,6 @@
+{
+  "kind": "error",
+  "description": "응답 지연으로 AbortController가 종료되는 시나리오",
+  "code": "TIMEOUT",
+  "delayMs": 12000
+}

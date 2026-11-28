@@ -1,0 +1,28 @@
+{
+  "package": "WEATHER-PULSE-T04",
+  "version": "1.0.0",
+  "provenance": "Custom independent educational fixture set; not the course-provided official fixtures",
+  "sourceApi": "https://api.open-meteo.com/v1/forecast",
+  "timezone": "Asia/Seoul",
+  "expected": {
+    "currentFields": [
+      "time",
+      "temperature_2m",
+      "relative_humidity_2m",
+      "apparent_temperature",
+      "wind_speed_10m",
+      "precipitation",
+      "weather_code"
+    ],
+    "fiveFailureModes": [
+      "TIMEOUT",
+      "UNAUTHORIZED",
+      "RATE_LIMIT",
+      "OFFLINE",
+      "SCHEMA"
+    ],
+    "dailyConstraint": "One first successful record per KST date",
+    "autoRefreshMinutes": 15,
+    "credentialHandling": "No secret/token in client source, requests or exported logs"
+  }
+}

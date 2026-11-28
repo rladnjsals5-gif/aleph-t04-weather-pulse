@@ -1,0 +1,6 @@
+{
+  "kind": "error",
+  "description": "HTTP 429 호출 횟수 제한",
+  "code": "RATE_LIMIT",
+  "status": 429
+}

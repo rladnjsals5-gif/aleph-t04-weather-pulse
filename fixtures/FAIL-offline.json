@@ -1,0 +1,5 @@
+{
+  "kind": "error",
+  "description": "연결 끊김 / fetch 실패",
+  "code": "OFFLINE"
+}

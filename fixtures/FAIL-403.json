@@ -1,0 +1,6 @@
+{
+  "kind": "error",
+  "description": "HTTP 403 인증/접근 거부",
+  "code": "UNAUTHORIZED",
+  "status": 403
+}

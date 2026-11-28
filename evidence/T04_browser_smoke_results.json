@@ -1,0 +1,16 @@
+{
+  "mocked_weather_response_on_dashboard": true,
+  "first_kst_daily_record": true,
+  "same_day_two_fetches": true,
+  "same_day_one_daily_record": true,
+  "403_stale_state": true,
+  "403_last_value_retained": true,
+  "403_event_persisted": true,
+  "recovery_to_fresh": true,
+  "recovery_didnt_add_fake_date": true,
+  "failure_lab_6_pass": true,
+  "clock_lab_3_pass": true,
+  "mobile_no_horizontal_overflow": true,
+  "page_js_errors": [],
+  "all_checks_pass": true
+}

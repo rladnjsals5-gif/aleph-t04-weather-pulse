@@ -1,0 +1,117 @@
+{
+  "t04Criteria": [
+    {
+      "id": "T04-C01",
+      "description": "공개 결과물 URL을 로그인 없이 정상 조회"
+    },
+    {
+      "id": "T04-C02",
+      "description": "실제 API 상태·출처·단위 표시"
+    },
+    {
+      "id": "T04-C03",
+      "description": "공개 API 실데이터를 수치로 표시"
+    },
+    {
+      "id": "T04-C04",
+      "description": "마지막 조회 시각 표시"
+    },
+    {
+      "id": "T04-C05",
+      "description": "실제 날짜 KST 표시"
+    },
+    {
+      "id": "T04-C06",
+      "description": "실제 시간 KST 표시"
+    },
+    {
+      "id": "T04-C07",
+      "description": "실제 시각 조회 기록"
+    },
+    {
+      "id": "T04-C08",
+      "description": "실제 시간 간격 표시"
+    },
+    {
+      "id": "T04-C09",
+      "description": "기준 시간과 조회 시간 구분"
+    },
+    {
+      "id": "T04-C10",
+      "description": "사용자가 새로고침 및 다른 기준 시각 확인"
+    },
+    {
+      "id": "T04-C11",
+      "description": "브라우저 코드·Network·Git에서 비밀키 없음"
+    },
+    {
+      "id": "T04-C12",
+      "description": "지연 실패 상태 재현"
+    },
+    {
+      "id": "T04-C13",
+      "description": "401/403 실패 상태 재현"
+    },
+    {
+      "id": "T04-C14",
+      "description": "429 요청 제한 상태 재현"
+    },
+    {
+      "id": "T04-C15",
+      "description": "오프라인 실패 상태 재현"
+    },
+    {
+      "id": "T04-C16",
+      "description": "스키마 변형 실패 상태 재현"
+    },
+    {
+      "id": "T04-C17",
+      "description": "오류 시 마지막 정상값 유지"
+    },
+    {
+      "id": "T04-C18",
+      "description": "마지막 정상값 STALE 상태 라벨"
+    },
+    {
+      "id": "T04-C19",
+      "description": "성공 복구 후 stale 및 error code 초기화"
+    },
+    {
+      "id": "T04-C20",
+      "description": "KST 같은 날짜 재조회 하루 1기록"
+    },
+    {
+      "id": "T04-C21",
+      "description": "KST 다음 날짜 새 일별 기록"
+    },
+    {
+      "id": "T04-C22",
+      "description": "실제 서로 다른 KST 날짜의 정상 기록 2건 이상"
+    },
+    {
+      "id": "T04-C23",
+      "description": "동일 출처의 두 날짜별 시간·단위와 provenance 기록"
+    },
+    {
+      "id": "T04-C24",
+      "description": "두 날짜의 수치 변화 직접 비교"
+    },
+    {
+      "id": "T04-C25",
+      "description": "고정 제출 증빙 재현 방법 기록"
+    },
+    {
+      "id": "T04-C26",
+      "description": "외부 데이터 장애 시 마지막 정상 데이터 유지 및 다음 실제 조회 복구"
+    },
+    {
+      "id": "T04-C27",
+      "description": "제출 증빙 4가지 형식"
+    },
+    {
+      "id": "T04-C28",
+      "description": "AI와 내 판단 3줄 구분"
+    }
+  ],
+  "note": "스크린샷에서 확인한 안내를 참고해 자체 정리한 체크리스트입니다. 강의 제공 원본 registry가 아닙니다."
+}
