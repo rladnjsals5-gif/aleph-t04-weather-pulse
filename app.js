@@ -195,11 +195,23 @@ function renderTestRows(box,rows){box.replaceChildren();for(const row of rows){c
 function failureTest(){realFailureReport=C.simulateFailures();renderTestRows(E('failureResults'),realFailureReport.report);const pass=realFailureReport.report.filter(x=>x.pass).length;E('failureSummary').textContent=`모의 장애 시나리오: ${pass}/${realFailureReport.report.length} PASS · 실제 API 호출 및 실사용 로그 변경 없음`;E('downloadFailureCsv').disabled=false;}
 function saveFailureReport(){if(!realFailureReport)return;exportCsv('T04_failure_fixtures_5types_recovery.csv',['시나리오','결과','검사 설명'],realFailureReport.report.map(x=>[x.case,x.pass?'PASS':'FAIL',x.details]));}
 function clockTest(){clockReport=C.mockClockDemo();const rows=[{case:'같은 KST 날짜 2회',pass:clockReport.afterTwo.daily===1&&clockReport.afterTwo.samples===2,details:`실제 기록과 분리된 모의 시각: 조회 2회 / 일별 ${clockReport.afterTwo.daily}건`},{case:'다음 KST 날짜 1회',pass:clockReport.final.daily===2&&clockReport.final.samples===3,details:`모의 시각: 총 조회 3회 / 서로 다른 일별 ${clockReport.final.daily}건`},{case:'원본 데이터 보호',pass:clockReport.pass,details:'실제 사용자의 LocalStorage는 테스트에서 변경하지 않음'}];clockReport.rows=rows;renderTestRows(E('clockResults'),rows);E('clockSummary').textContent=`가상시계: ${rows.filter(x=>x.pass).length}/${rows.length} PASS · 실제 2일 기록을 대신하지 않음`;E('downloadClockCsv').disabled=false;}
+function runAllTests(){
+ // Only simulated cases. Never modify or replace actual API history.
+ failureTest();clockTest();
+ const cases=[...realFailureReport.report,...clockReport.rows];
+ const passed=cases.filter(x=>x.pass).length;
+ const summary=E('allTestSummary');
+ summary.textContent=passed===cases.length
+  ? '검사 '+cases.length+'건 모두 통과! 실제 날씨 기록은 그대로입니다. 자세한 결과에서 증빙 CSV를 저장할 수 있습니다.'
+  : '검사 '+cases.length+'건 중 '+passed+'건 통과, '+(cases.length-passed)+'건 실패. 아래 자세한 결과를 확인하세요.';
+ summary.className='simple-overall-status '+(passed===cases.length?'has-pass':'has-fail');
+ if(passed!==cases.length)E('testDetails').open=true;
+}
 function saveClockReport(){if(!clockReport)return;exportCsv('T04_mock_clock_KST_day_boundary.csv',['검사 항목','결과','검사 설명'],clockReport.rows.map(x=>[x.case,x.pass?'PASS':'FAIL',x.details]));}
 function init(){E('apiPreview').textContent=C.buildUrl();load();render();
  E('refreshButton').addEventListener('click',()=>requestLive({manual:true}));
  E('downloadHistory').addEventListener('click',exportHistory);E('downloadJson').addEventListener('click',exportJson);
- E('runFailureTests').addEventListener('click',failureTest);E('downloadFailureCsv').addEventListener('click',saveFailureReport);
+ E('runAllTests').addEventListener('click',runAllTests);E('runFailureTests').addEventListener('click',failureTest);E('downloadFailureCsv').addEventListener('click',saveFailureReport);
  E('runClockTests').addEventListener('click',clockTest);E('downloadClockCsv').addEventListener('click',saveClockReport);
  window.addEventListener('storage',evt=>{if(evt.key===C.STORAGE_KEY){load();render();}});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()>=nextAt&&!busy)requestLive();});
