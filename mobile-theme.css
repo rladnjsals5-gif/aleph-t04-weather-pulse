@@ -251,3 +251,15 @@ body[data-feed="error"] .hero-data-badge{color:#ffc4ce}
  .status-panel{padding:11px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}button{transition:none}}
+
+/* Two chart families: historical readings vs. externally supplied hourly forecast. */
+.weather-artwork.neutral .moon-disc{display:none}
+.weather-artwork.neutral .weather-cloud{opacity:.72}
+.forecast-trend{display:block;width:100%;height:86px;min-width:696px;margin-top:8px;overflow:visible;filter:drop-shadow(0 2px 3px #b4c4ff44)}
+.forecast-hour .weather-hour-icon{line-height:1.5}
+.forecast-panel .forecast-note{margin-top:8px}
+@media(max-width:600px){
+ .forecast-trend{height:70px;min-width:662px}
+ .status-panel .state-main{max-width:100%}
+ .metric-grid .metric-foot{line-height:1.5}
+}
