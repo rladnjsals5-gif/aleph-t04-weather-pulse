@@ -7,7 +7,7 @@
 
 
 /* WEATHER ALERTS — accessible, opt-in on-page warnings and desktop notifications */
-.weather-alert-panel{margin:0 0 30px;padding:27px 30px;background:linear-gradient(145deg,#14293b,#132235);border:1px solid #2b4a5b;border-radius:17px}
+.panel.weather-alert-panel{margin:0 0 30px;padding:27px 30px;background:linear-gradient(145deg,#14293b,#132235);border:1px solid #2b4a5b;border-radius:17px}
 .weather-alert-panel .panel-head{display:flex;justify-content:space-between;gap:15px;align-items:center}
 .weather-alert-panel .panel-head h2{letter-spacing:-.04em}
 .alert-intro{color:#bed0dc;font-size:.86rem;line-height:1.75;margin:9px 0 20px}
@@ -34,4 +34,4 @@
 .alert-actions button{min-height:43px;padding:9px 17px}
 .alert-hint{font-size:.76rem;color:#a1b8ce;line-height:1.8;margin:5px 0}
 .alert-fine-print{font-size:.74rem;color:#8da9bf;line-height:1.7;padding-top:10px;border-top:1px solid #30465c;margin:14px 0 0}
-@media(max-width:720px){.weather-alert-panel{padding:19px 16px;margin-bottom:23px}.weather-alert-panel .panel-head{align-items:flex-start;flex-direction:column}.alert-rule-row{padding:12px;align-items:flex-start;flex-direction:column;gap:9px}.alert-threshold{padding-left:28px}.alert-actions button{flex:1}.alert-intro{font-size:.8rem}}
+@media(max-width:720px){.panel.weather-alert-panel{padding:19px 16px;margin-bottom:23px}.weather-alert-panel .panel-head{align-items:flex-start;flex-direction:column}.alert-rule-row{padding:12px;align-items:flex-start;flex-direction:column;gap:9px}.alert-threshold{padding-left:28px}.alert-actions button{flex:1}.alert-intro{font-size:.8rem}}
