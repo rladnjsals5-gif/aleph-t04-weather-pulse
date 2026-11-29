@@ -39,6 +39,17 @@ details{margin-top:13px;border:1px solid #e4ecf8;border-radius:13px;padding:12px
 @media(max-width:950px){.hero{grid-template-columns:1fr}.cols{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.navwrap{align-items:flex-start}.nav{justify-content:end}.wrap{padding-top:16px}}
 @media(max-width:620px){.navwrap{padding:10px 13px;flex-wrap:wrap;gap:5px}.nav{width:100%;justify-content:space-between}.nav a{font-size:.7rem;padding:5px 7px}.wrap{padding:12px 10px 46px}.hero{padding:25px 18px;border-radius:21px;gap:24px}h1{font-size:1.9rem}.hero-desc{font-size:.95rem}.section{padding:21px 17px;border-radius:19px;margin-top:13px}.section-head h2{font-size:1.15rem}.steps{grid-template-columns:1fr 1fr;gap:9px}.step{padding:13px 9px;min-height:190px}.step h3{font-size:.84rem}.step p{font-size:.75rem}.cols{gap:13px;margin-top:13px}.results{gap:8px}.result-card{padding:13px 10px}.big-num{font-size:1.5rem}.result-title{font-size:.79rem}.result-list{font-size:.75rem}.checks{grid-template-columns:1fr}.check{font-size:.81rem}.pipe-icon{width:53px;height:53px}.summary{padding:17px}.completion{font-size:.73rem}.stats3{gap:6px}.small-stat strong{font-size:.98rem}.small-stat small{font-size:.67rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* T05 improvement summary: explains what changed instead of glossary terms. */
+.improvement-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.improvement-grid>div{border:1px solid #dfe8f5;border-radius:16px;padding:17px 16px;background:#f7faff}
+.improvement-grid .improvement-after{background:#f1f8ff;border-color:#cfe2fc}
+.improvement-label{display:inline-block;padding:3px 9px;background:#e7edf7;color:#556e91;border-radius:99px;font-size:.72rem;font-weight:800}
+.improvement-after .improvement-label{background:#d9eafe;color:#276ac0}
+.improvement-grid h3{font-size:.96rem;letter-spacing:-.035em;margin:11px 0 8px}
+.improvement-grid p{font-size:.81rem;color:#566b85;line-height:1.8;margin:0 0 9px}
+.improvement-grid p:last-child{margin-bottom:0}
+@media(max-width:620px){.improvement-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -122,12 +133,23 @@ details{margin-top:13px;border:1px solid #e4ecf8;border-radius:13px;padding:12px
    <p class="note">최종 10건은 B가 작성한 코드를 지원 환경에 반영한 뒤 Node.js로 실행한 결과입니다. 실제 브라우저에서 상태가 바뀌는 장면을 확인하는 검증은 별도로 남아 있습니다.</p>
   </section>
   <section class="section">
-   <div class="section-head"><div><h2><span class="head-icon" aria-hidden="true">📖</span>어려운 말, 쉽게 설명해요</h2><p>실험 과정에 등장하는 표현을 풀어서 적었습니다.</p></div></div>
-   <div class="help-row"><span class="help-term">FRESH</span><p>날씨 정보를 최근에 정상적으로 불러온 상태입니다. 실제 관측값이라는 뜻은 아닙니다.</p></div>
-   <div class="help-row"><span class="help-term">STALE</span><p>새 정보를 받지 못하거나 오래되어 마지막으로 성공했던 값을 보여주는 상태입니다.</p></div>
-   <div class="help-row"><span class="help-term">커밋</span><p>코드를 어느 시점에 어떻게 바꿨는지 기록한 저장 지점입니다.</p></div>
-   <div class="help-row"><span class="help-term">SHA</span><p>파일이 같은지 확인할 때 쓰는 고유한 식별값입니다.</p></div>
-   <div class="help-row"><span class="help-term">실측값</span><p>관측 장비가 직접 측정한 값입니다. 이번 웹사이트의 기상 모델값과 다를 수 있습니다.</p></div>
+   <div class="section-head"><div><h2><span class="head-icon" aria-hidden="true">☀</span>날씨 웹사이트에서 실제로 개선한 점</h2><p>이번 과제에서 무엇을 추가했는지 기존 화면과 비교해 정리했습니다.</p></div></div>
+   <div class="improvement-grid">
+    <div class="improvement-before">
+     <span class="improvement-label">기존 화면</span>
+     <h3>날씨 수치와 조회 정보 표시</h3>
+     <p>기온, 습도 같은 날씨 정보와 데이터 출처·기준 시각을 확인할 수 있었습니다.</p>
+     <p>다만 <strong>날씨 모델값과 직접 측정한 값이 어떻게 다른지</strong>, 조회 상태가 무엇을 뜻하는지는 별도로 이해해야 했습니다.</p>
+    </div>
+    <div class="improvement-after">
+     <span class="improvement-label">이번 과제에서 추가</span>
+     <h3>숫자를 이해하는 설명 카드</h3>
+     <p>날씨가 <strong>기상 모델 기반 수치</strong>이며 실제 관측 결과와 차이 날 수 있다는 내용을 안내합니다.</p>
+     <p>기존 출처·기준 위치·기준 시각에 더해, <strong>최근 조회가 성공했는지 또는 이전 정상값을 보여주는지</strong>를 설명하도록 코드를 연결했습니다.</p>
+    </div>
+   </div>
+   <div class="minor"><strong>핵심은 단순한 디자인 변경이 아닙니다.</strong><p>AI A는 설명 카드의 화면을 만들었고, AI B는 해당 카드에 들어갈 설명과 상태 연결 코드를 작성했습니다. 실제 브라우저에서 상태가 바뀌는 장면은 추가 확인이 필요합니다.</p>
+   <p><a href="https://github.com/rladnjsals5-gif/aleph-t04-weather-pulse/blob/t05-ai-handoff/quality-guide.mjs" target="_blank" rel="noopener noreferrer">추가한 설명 코드 확인</a></p></div>
   </section>
  </div>
 
