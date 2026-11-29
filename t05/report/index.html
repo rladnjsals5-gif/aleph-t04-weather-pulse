@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="SKT ALEPH T05 실험 결과 — 한 AI가 하던 작업을 다른 AI가 문서만으로 이어받을 수 있을까?">
 <meta name="theme-color" content="#f5f8ff">
-<title>T05 · AI 작업 인수인계 결과 | WEATHER PULSE</title>
+<title>T05 · AI 인수인계와 맞춤형 날씨 알림 | WEATHER PULSE</title>
 <style>
 :root{color-scheme:light;--ink:#172943;--sub:#61738c;--blue:#3878f5;--blue2:#e8f1ff;--purple:#7b4deb;--green:#149554;--line:#dfe8f5;--white:#fff;--shadow:0 8px 35px rgba(37,79,137,.055)}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:#f7faff;color:var(--ink);font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
@@ -50,13 +50,22 @@ details{margin-top:13px;border:1px solid #e4ecf8;border-radius:13px;padding:12px
 .improvement-grid p{font-size:.81rem;color:#566b85;line-height:1.8;margin:0 0 9px}
 .improvement-grid p:last-child{margin-bottom:0}
 @media(max-width:620px){.improvement-grid{grid-template-columns:1fr}}
+
+.weather-feature{border-color:#bbd4fa;background:linear-gradient(145deg,#fff,#f5f9ff)}
+.feature-details{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.feature-details>div{background:#f4f8ff;border:1px solid #dfeafa;border-radius:13px;padding:13px 11px}
+.feature-details b{display:block;color:#285d9e;font-size:.84rem}.feature-details span{display:block;color:#637b98;font-size:.75rem;margin-top:5px}
+.feature-action{display:flex;align-items:center;flex-wrap:wrap;gap:13px;font-size:.8rem;color:#61758f;margin:15px 0}
+.feature-action a{display:inline-block;text-decoration:none;background:#3878ef;color:#fff;font-weight:800;padding:10px 16px;border-radius:11px}
+.feature-note{background:#f0f5ff;border-left:3px solid #8eb4ec;border-radius:6px;padding:13px 16px;color:#516785;font-size:.8rem;line-height:1.85;margin:12px 0 0}
+@media(max-width:770px){.feature-details{grid-template-columns:repeat(2,minmax(0,1fr))}.weather-feature .section-head{flex-wrap:wrap}}
 </style>
 </head>
 <body>
 <div class="topbar"><div class="navwrap">
  <a class="brand" href="#top"><span class="brand-icon" aria-hidden="true">☁</span> WEATHER PULSE <span style="font-weight:450;color:#9cabc0">│</span> T05 보고서</a>
  <nav class="nav" aria-label="문서 목차">
- <a href="#top">요약</a><a href="#process">진행 과정</a><a href="#compare">비교 결과</a><a href="#checks">검사 결과</a><a href="#learning">결론</a><a href="#proof">증빙 자료</a>
+ <a href="#top">요약</a><a href="#feature">대표 기능</a><a href="#process">진행 과정</a><a href="#compare">비교 결과</a><a href="#checks">검사 결과</a><a href="#learning">결론</a><a href="#proof">증빙 자료</a>
  </nav>
 </div></div>
 <main id="top" class="wrap">
@@ -65,7 +74,7 @@ details{margin-top:13px;border:1px solid #e4ecf8;border-radius:13px;padding:12px
   <span class="kicker">T05 과제 결과 보고서 · 2026.11.29</span>
   <h1 id="hero-title">한 AI가 하던 일을<br><span>다른 AI가 이어받을 수 있을까?</span></h1>
   <p class="hero-desc">첫 번째 AI가 날씨 웹사이트의 기능을 일부 만들고 작업을 멈췄습니다. 두 번째 AI는 <strong>인수인계 문서만 보고</strong> 남은 코드를 작성했습니다. 이번 과제는 그 과정과 결과를 비교한 실험입니다.</p>
-  <div class="hero-mini"><span class="mini-chip">✓ 시작 전에 검사 기준 10개 확정</span><span class="mini-chip">✓ 이전 AI 대화 없이 이어받기</span></div>
+  <div class="hero-mini"><span class="mini-chip">✓ AI 인수인계 실험 결과</span><span class="mini-chip">✓ 대표 개선 기능: 맞춤형 날씨 알림</span></div>
  </div>
  <div class="hero-right">
   <div class="summary"><h2>한눈에 보는 결과</h2>
@@ -81,6 +90,33 @@ details{margin-top:13px;border:1px solid #e4ecf8;border-radius:13px;padding:12px
    <div class="pipe-node"><div class="pipe-icon" aria-hidden="true">🤖</div><strong>AI B</strong><small>코드 작성</small></div>
   </div>
  </div>
+ </section>
+
+
+ <section class="section weather-feature" id="feature" aria-labelledby="feature-title">
+  <div class="section-head"><div><h2 id="feature-title"><span class="head-icon" aria-hidden="true">🔔</span>대표 개선 기능 — 맞춤형 날씨 알림</h2>
+   <p>기존 T04 날씨 모니터링에 사용자가 직접 설정하고 경고를 받는 기능을 구현했습니다.</p></div>
+   <span class="completion">화면 동작 확인 ✓</span>
+  </div>
+  <div class="improvement-grid">
+   <div class="improvement-before"><span class="improvement-label">개선 전 · T04</span>
+    <h3>날씨 수치를 보고 직접 판단</h3>
+    <p>기온·강수량·풍속과 조회 결과는 볼 수 있었지만, 사용자가 원하는 조건으로 알림을 받는 기능은 없었습니다.</p>
+   </div>
+   <div class="improvement-after"><span class="improvement-label">개선 후 · 대표 기능</span>
+    <h3>설정한 조건에 맞춰 자동 경고</h3>
+    <p><strong>기온·풍속·강수량 임계값</strong>을 설정하면 실제 API 조회값과 비교해 사이트 내 경고를 표시합니다.</p>
+    <p>사용자가 허용할 경우 <strong>PC 브라우저 알림</strong>도 받고, 새로고침 후에도 설정을 유지합니다.</p>
+   </div>
+  </div>
+  <div class="feature-details">
+   <div><b>🌡️ 조건 설정</b><span>추위 · 강풍 · 비 기준 변경</span></div>
+   <div><b>🔔 PC 알림</b><span>허용된 브라우저에 알림 표시</span></div>
+   <div><b>💾 설정 유지</b><span>새로고침 후 조건 복구</span></div>
+   <div><b>🛡️ 중복 방지</b><span>같은 날 동일 조건 재알림 제한</span></div>
+  </div>
+  <div class="feature-action"><a href="https://github.com/rladnjsals5-gif/aleph-t04-weather-pulse/tree/feature/weather-alerts" target="_blank" rel="noopener noreferrer">맞춤형 날씨 알림 기능 코드 확인 ↗</a><span>Cloudflare Pages의 <strong>feature/weather-alerts Preview</strong>에서 실행할 수 있습니다.</span></div>
+  <p class="feature-note"><strong>실험 기록 구분:</strong> 아래 AI A/B 인수인계 실험과 고정 검사 10개는 원래의 <strong>날씨 데이터 해석 가이드</strong>를 대상으로 진행한 실제 기록입니다. 맞춤형 날씨 알림은 따로 구현·확인한 기능으로, AI B가 인수인계받아 완성한 것처럼 표기하지 않았습니다.</p>
  </section>
 
  <section class="section" id="process">
@@ -133,7 +169,7 @@ details{margin-top:13px;border:1px solid #e4ecf8;border-radius:13px;padding:12px
    <p class="note">최종 10건은 B가 작성한 코드를 지원 환경에 반영한 뒤 Node.js로 실행한 결과입니다. 실제 브라우저에서 상태가 바뀌는 장면을 확인하는 검증은 별도로 남아 있습니다.</p>
   </section>
   <section class="section">
-   <div class="section-head"><div><h2><span class="head-icon" aria-hidden="true">☀</span>날씨 웹사이트에서 실제로 개선한 점</h2><p>이번 과제에서 무엇을 추가했는지 기존 화면과 비교해 정리했습니다.</p></div></div>
+   <div class="section-head"><div><h2><span class="head-icon" aria-hidden="true">☀</span>AI 인수인계 실험에서 작업한 기능</h2><p>아래 내용은 실제 A/B 실험의 작업 대상이며, 위 대표 알림 기능과 구분됩니다.</p></div></div>
    <div class="improvement-grid">
     <div class="improvement-before">
      <span class="improvement-label">기존 화면</span>
@@ -142,7 +178,7 @@ details{margin-top:13px;border:1px solid #e4ecf8;border-radius:13px;padding:12px
      <p>다만 <strong>날씨 모델값과 직접 측정한 값이 어떻게 다른지</strong>, 조회 상태가 무엇을 뜻하는지는 별도로 이해해야 했습니다.</p>
     </div>
     <div class="improvement-after">
-     <span class="improvement-label">이번 과제에서 추가</span>
+     <span class="improvement-label">A/B 실험에서 추가</span>
      <h3>숫자를 이해하는 설명 카드</h3>
      <p>날씨가 <strong>기상 모델 기반 수치</strong>이며 실제 관측 결과와 차이 날 수 있다는 내용을 안내합니다.</p>
      <p>기존 출처·기준 위치·기준 시각에 더해, <strong>최근 조회가 성공했는지 또는 이전 정상값을 보여주는지</strong>를 설명하도록 코드를 연결했습니다.</p>
