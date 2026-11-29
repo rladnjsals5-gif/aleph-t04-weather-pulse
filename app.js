@@ -24,7 +24,8 @@ function restoreAlertSettings(){
  }
 }
 function renderDesktopPermission(){
- const message=E('browserAlertStatus'),button=E('enableBrowserAlerts');
+ const message=E('browserAlertStatus'),button=E('enableBrowserAlerts'),testButton=E('testBrowserAlerts');
+ testButton.disabled=typeof Notification==='undefined'||!window.isSecureContext||Notification.permission!=='granted';
  if(typeof Notification==='undefined'||!window.isSecureContext){
   button.disabled=true;
   message.textContent='이 브라우저에서는 PC 알림을 사용할 수 없습니다. HTTPS 또는 localhost로 접속한 PC 브라우저를 이용하세요. 사이트 내부 경고는 계속 사용할 수 있습니다.';
@@ -75,6 +76,11 @@ async function enableDesktopNotifications(){
  }catch(err){E('browserAlertStatus').textContent='브라우저가 알림 권한 요청을 처리하지 못했습니다. 사이트 안 경고는 계속 사용할 수 있습니다.';return;}
  renderDesktopPermission();
 }
+function testDesktopNotification(){
+ if(typeof Notification==='undefined'||Notification.permission!=='granted'||!window.isSecureContext)return;
+ try{new Notification('WEATHER PULSE · 알림 테스트',{body:'이 알림은 PC 브라우저 표시 확인용입니다. 실제 날씨 경고가 아닙니다.',tag:'weather-alert-manual-test'});}
+ catch(err){E('browserAlertStatus').textContent='이 기기에서는 알림 표시를 사용할 수 없습니다. 사이트 안의 날씨 경고는 정상적으로 사용할 수 있습니다.';}
+}
 function sendDesktopAlertsAfterSuccess(){
  // Desktop notifications only after an actual fresh API success, never for cached/stale/fixture data.
  try{
@@ -119,6 +125,7 @@ function initWeatherAlerts(){
   renderWeatherAlerts(true);
  });
  E('enableBrowserAlerts').addEventListener('click',enableDesktopNotifications);
+ E('testBrowserAlerts').addEventListener('click',testDesktopNotification);
  window.addEventListener('storage',e=>{if(e.key===ALERT_SETTINGS_KEY){restoreAlertSettings();renderWeatherAlerts(true);}});
 }
 
