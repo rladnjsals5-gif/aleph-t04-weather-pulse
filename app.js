@@ -7,6 +7,11 @@ const E=id=>document.getElementById(id);
 const REFRESH=15*60*1000,TIMEOUT=9000,MIN_MANUAL_GAP=10000;
 const empty='—';
 let state=C.emptyState(),busy=false,nextAt=0,lastManualAt=0,realFailureReport=null,clockReport=null;
+ // Data interpretation guide code was authored by AI B (Claude), and transcribed
+ // into the working T05 branch by ChatGPT because B could not access this repo.
+ const GUIDE_SOURCE='Open-Meteo';
+ const GUIDE_LOCATION='서울특별시';
+ let makeQualityGuide=null;
 const clamp=(x,min,max)=>Math.max(min,Math.min(x,max));
 const fmt=(n,d=1)=>typeof n==='number'&&Number.isFinite(n)?n.toFixed(d):'--';
 const dateLabel=iso=>iso?C.kstTime(iso):empty;
@@ -168,7 +173,62 @@ function renderDays(){E('dayCount').textContent=state.daily.length+'일';const b
 }
 function renderEvents(){E('errorCount').textContent='오류 '+state.events.filter(x=>x.event==='ERROR').length+'회';const box=E('eventLog');clear(box);if(!state.events.length){safeText(box,'div','기록된 성공 또는 실패 이벤트가 없습니다.','placeholder');return;}
  state.events.slice(-10).reverse().forEach(event=>{const r=document.createElement('div');r.className='event '+(event.event==='ERROR'?'error':'success');safeText(r,'span',C.kstTime(event.at),'event-time');safeText(r,'strong',event.event==='ERROR'?'오류 · '+event.code:'조회 성공','event-type');safeText(r,'span',event.note,'event-desc');box.append(r);});}
-function render(){renderStatus();renderMetrics();renderHero();renderForecast();renderSamples();renderDays();renderEvents();}
+function guideFreshness() {
+  const f = C.freshness(state, Date.now());
+  let raw = f;
+  if (f && typeof f === 'object') {
+    raw = typeof f.fresh === 'boolean'
+      ? (f.fresh ? 'fresh' : 'stale')
+      : (f.status ?? f.state ?? f.label ?? f.freshness ?? f.name);
+  }
+  return String(raw ?? '').trim().toLowerCase() === 'fresh' ? 'fresh' : 'stale';
+}
+
+function renderDataGuide() {
+  try {
+    const statusEl = E('dataGuideStatus');
+    const descEl = E('dataGuideDescription');
+    if (!statusEl || !descEl) return;
+
+    const values = state.lastSuccess?.values;
+
+    if (!values) {
+      statusEl.textContent = '조회 전';
+      descEl.textContent =
+        '아직 정상 조회한 데이터가 없습니다. 조회에 성공하면 데이터 출처, 장소, 기준 시각과 ' +
+        'FRESH·STALE 의미를 안내합니다. 표시되는 값은 모델 기반이며 관측소 실측값과 다를 수 있습니다.';
+      return;
+    }
+
+    if (typeof makeQualityGuide !== 'function') {
+      statusEl.textContent = '안내 준비 중';
+      descEl.textContent = '데이터 해석 가이드를 불러오는 중입니다.';
+      return;
+    }
+
+    const g = makeQualityGuide({
+      source: GUIDE_SOURCE,
+      location: GUIDE_LOCATION,
+      providerTime: values.providerTime ?? '',
+      freshness: guideFreshness(),
+    });
+
+    statusEl.textContent = g.status;
+    descEl.textContent =
+      `${g.description} (출처: ${g.source} · 장소: ${g.location} · ` +
+      `기준 시각: ${g.providerTime || '알 수 없음'})`;
+  } catch (err) {
+    console.warn('[dataGuide] render failed:', err);
+  }
+}
+function render(){renderStatus();renderMetrics();renderHero();renderForecast();renderSamples();renderDays();renderEvents();renderDataGuide();}
+
+// Load the ESM helper asynchronously without changing the existing app.js
+// classic script or the original API/data initialization order.
+import('./quality-guide.mjs')
+ .then(m => {makeQualityGuide=m.makeQualityGuide;renderDataGuide();})
+ .catch(err => {console.warn('[dataGuide] module load failed:',err);renderDataGuide();});
+
 function weatherError(err,aborted){if(err instanceof C.FeedError)return err;if(aborted||err?.name==='AbortError')return new C.FeedError('TIMEOUT');if(navigator.onLine===false)return new C.FeedError('OFFLINE');return new C.FeedError('NETWORK');}
 async function requestLive({manual=false}={}){
  const now=Date.now();if(busy)return;
