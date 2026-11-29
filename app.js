@@ -2,11 +2,126 @@
 (function () {
 'use strict';
 const C=window.T04Core;
+const A=window.WeatherAlertRules;
 if(!C){document.body.textContent='필수 스크립트 core.js를 찾지 못했습니다.';return;}
 const E=id=>document.getElementById(id);
 const REFRESH=15*60*1000,TIMEOUT=9000,MIN_MANUAL_GAP=10000;
 const empty='—';
 let state=C.emptyState(),busy=false,nextAt=0,lastManualAt=0,realFailureReport=null,clockReport=null;
+const ALERT_SETTINGS_KEY='weather-pulse-alert-settings-v1';
+const ALERT_SENT_KEY='weather-pulse-alert-sent-v1';
+let alertSettings=A?A.normalizeSettings(null):null;
+let lastAlertsRendered='';
+
+function restoreAlertSettings(){
+ if(!A)return;
+ try { const raw=localStorage.getItem(ALERT_SETTINGS_KEY);if(raw)alertSettings=A.normalizeSettings(JSON.parse(raw)); }
+ catch(err){alertSettings=A.normalizeSettings(null);}
+ const inputs={cold:['alertColdEnabled','alertColdThreshold'],wind:['alertWindEnabled','alertWindThreshold'],rain:['alertRainEnabled','alertRainThreshold']};
+ for(const [name,ids] of Object.entries(inputs)){
+  E(ids[0]).checked=alertSettings[name].enabled;
+  E(ids[1]).value=String(alertSettings[name].threshold);
+ }
+}
+function renderDesktopPermission(){
+ const message=E('browserAlertStatus'),button=E('enableBrowserAlerts');
+ if(typeof Notification==='undefined'||!window.isSecureContext){
+  button.disabled=true;
+  message.textContent='이 브라우저에서는 PC 알림을 사용할 수 없습니다. HTTPS 또는 localhost로 접속한 PC 브라우저를 이용하세요. 사이트 내부 경고는 계속 사용할 수 있습니다.';
+ }else if(Notification.permission==='granted'){
+  button.disabled=true;button.textContent='✓ PC 알림 허용됨';
+  message.textContent='PC 알림이 허용되어 있습니다. 사이트를 열어 둔 동안 새 조회에서 조건이 맞으면 알림이 표시됩니다. 사이트를 닫으면 알림을 보내지 않습니다.';
+ }else if(Notification.permission==='denied'){
+  button.disabled=true;button.textContent='알림 차단됨';
+  message.textContent='PC 알림이 브라우저에서 차단되어 있습니다. 주소창의 사이트 설정에서 알림 권한을 변경할 수 있습니다.';
+ }else{
+  button.disabled=false;button.textContent='PC 알림 허용하기';
+  message.textContent='PC 알림은 선택사항입니다. 버튼을 누르면 브라우저가 알림 허용 여부를 물어봅니다. 허용하지 않아도 사이트 내부 경고는 작동합니다.';
+ }
+}
+function renderWeatherAlerts(force=false){
+ if(!A)return;
+ const kind=C.freshness(state,Date.now());
+ const alerts=kind==='fresh'?A.evaluate(state.lastSuccess?.values,alertSettings):[];
+ const signature=JSON.stringify({kind,alerts});
+ if(!force&&signature===lastAlertsRendered)return;
+ lastAlertsRendered=signature;
+ const panel=E('weatherAlertDisplay'),title=E('weatherAlertStatus'),messages=E('weatherAlertMessages');
+ messages.replaceChildren();
+ panel.dataset.alertState=kind==='fresh'?(alerts.length?'warning':'clear'):kind;
+ if(kind==='empty'){
+  title.textContent='첫 날씨 조회를 기다리고 있습니다';
+  messages.textContent='실제 날씨를 불러오면 내가 저장한 기준과 비교해 알려드립니다.';
+ }else if(kind==='stale'){
+  title.textContent='이전 날씨 정보 표시 중';
+  messages.textContent='새 날씨 조회가 실패했거나 정보가 오래되었습니다. 오래된 값으로 새 경고나 PC 알림을 만들지 않습니다.';
+ }else if(!alerts.length){
+  title.textContent='설정한 조건에 해당하는 경고가 없습니다';
+  messages.textContent='최근 성공한 날씨 조회값을 기준으로 확인했습니다. 설정을 바꾸면 바로 다시 검사합니다.';
+ }else{
+  title.textContent=`맞춤 날씨 경고 ${alerts.length}건`;
+  for(const alert of alerts){
+   const item=document.createElement('div');item.className='alert-message';
+   const heading=document.createElement('strong');heading.textContent=alert.title;
+   const para=document.createElement('p');para.textContent=alert.description;
+   item.append(heading,para);messages.append(item);
+  }
+ }
+}
+async function enableDesktopNotifications(){
+ if(typeof Notification==='undefined'||!window.isSecureContext){renderDesktopPermission();return;}
+ try{
+  if(Notification.permission==='default')await Notification.requestPermission();
+ }catch(err){E('browserAlertStatus').textContent='브라우저가 알림 권한 요청을 처리하지 못했습니다. 사이트 안 경고는 계속 사용할 수 있습니다.';return;}
+ renderDesktopPermission();
+}
+function sendDesktopAlertsAfterSuccess(){
+ // Desktop notifications only after an actual fresh API success, never for cached/stale/fixture data.
+ try{
+  if(!A||typeof Notification==='undefined'||Notification.permission!=='granted'||!window.isSecureContext)return;
+  if(C.freshness(state,Date.now())!=='fresh')return;
+  const values=state.lastSuccess?.values,alerts=A.evaluate(values,alertSettings);
+  if(!alerts.length)return;
+  const day=C.kstDate(Date.now());
+  let record={day,keys:[]};
+  try{const stored=JSON.parse(localStorage.getItem(ALERT_SENT_KEY)||'null');if(stored?.day===day&&Array.isArray(stored.keys))record=stored;}catch(_err){}
+  const unsent=A.pendingNotifications(alerts,day,record);
+  if(!unsent.length)return;
+  const sent=[];
+  for(const a of unsent){
+   try{
+    const notification=new Notification('WEATHER PULSE · '+a.title,{body:a.description,tag:'weather-alert-'+a.id+'-'+day,renotify:false});
+    notification.onclick=()=>{try{window.focus();}catch(_err){}notification.close();};
+    sent.push(A.noticeKey(a));
+   }catch(err){console.warn('[weather alerts] notification unavailable',err);}
+  }
+  if(sent.length){
+   const keys=[...new Set([...record.keys,...sent])].slice(-30);
+   try{localStorage.setItem(ALERT_SENT_KEY,JSON.stringify({day,keys}));}catch(_err){}
+  }
+ }catch(err){console.warn('[weather alerts] skipped desktop alerts',err);}
+}
+function initWeatherAlerts(){
+ if(!A){E('weatherAlertStatus').textContent='알림 기능을 불러오지 못했습니다';E('weatherAlertMessages').textContent='새로고침 후에도 문제가 지속되면 사이트 관리자에게 문의하세요.';E('saveWeatherAlerts').disabled=true;E('enableBrowserAlerts').disabled=true;return;}
+ restoreAlertSettings();renderDesktopPermission();
+ E('weatherAlertForm').addEventListener('submit',(event)=>{
+  event.preventDefault();
+  const inputs=['alertColdThreshold','alertWindThreshold','alertRainThreshold'];
+  if(inputs.some(id=>!E(id).checkValidity())){E('alertSettingStatus').textContent='기준값을 입력 범위에 맞게 확인해 주세요.';return;}
+  const raw={
+   cold:{enabled:E('alertColdEnabled').checked,threshold:Number(E('alertColdThreshold').value)},
+   wind:{enabled:E('alertWindEnabled').checked,threshold:Number(E('alertWindThreshold').value)},
+   rain:{enabled:E('alertRainEnabled').checked,threshold:Number(E('alertRainThreshold').value)}
+  };
+  alertSettings=A.normalizeSettings(raw);
+  try{localStorage.setItem(ALERT_SETTINGS_KEY,JSON.stringify(alertSettings));E('alertSettingStatus').textContent='✓ 알림 조건을 저장했습니다. 현재 날씨에 즉시 반영했습니다.';}
+  catch(_err){E('alertSettingStatus').textContent='이 브라우저에서는 설정 저장이 제한되었습니다. 현재 화면에는 적용했지만 새로고침하면 초기화될 수 있습니다.';}
+  renderWeatherAlerts(true);
+ });
+ E('enableBrowserAlerts').addEventListener('click',enableDesktopNotifications);
+ window.addEventListener('storage',e=>{if(e.key===ALERT_SETTINGS_KEY){restoreAlertSettings();renderWeatherAlerts(true);}});
+}
+
 const clamp=(x,min,max)=>Math.max(min,Math.min(x,max));
 const fmt=(n,d=1)=>typeof n==='number'&&Number.isFinite(n)?n.toFixed(d):'--';
 const dateLabel=iso=>iso?C.kstTime(iso):empty;
@@ -168,7 +283,7 @@ function renderDays(){E('dayCount').textContent=state.daily.length+'일';const b
 }
 function renderEvents(){E('errorCount').textContent='오류 '+state.events.filter(x=>x.event==='ERROR').length+'회';const box=E('eventLog');clear(box);if(!state.events.length){safeText(box,'div','기록된 성공 또는 실패 이벤트가 없습니다.','placeholder');return;}
  state.events.slice(-10).reverse().forEach(event=>{const r=document.createElement('div');r.className='event '+(event.event==='ERROR'?'error':'success');safeText(r,'span',C.kstTime(event.at),'event-time');safeText(r,'strong',event.event==='ERROR'?'오류 · '+event.code:'조회 성공','event-type');safeText(r,'span',event.note,'event-desc');box.append(r);});}
-function render(){renderStatus();renderMetrics();renderHero();renderForecast();renderSamples();renderDays();renderEvents();}
+function render(){renderStatus();renderMetrics();renderHero();renderForecast();renderSamples();renderDays();renderEvents();renderWeatherAlerts();}
 function weatherError(err,aborted){if(err instanceof C.FeedError)return err;if(aborted||err?.name==='AbortError')return new C.FeedError('TIMEOUT');if(navigator.onLine===false)return new C.FeedError('OFFLINE');return new C.FeedError('NETWORK');}
 async function requestLive({manual=false}={}){
  const now=Date.now();if(busy)return;
@@ -183,7 +298,7 @@ async function requestLive({manual=false}={}){
   if(result.status===429)throw new C.FeedError('RATE_LIMIT',null,result.status);
   if(!result.ok)throw new C.FeedError('HTTP',null,result.status);
   const body=await result.json();const values=C.validateWeather(body);values.hourlyPreview=readHourlyForecast(body,values.providerTime);
-  state=C.saveSuccess(state,values,new Date().toISOString());persist();nextAt=Date.now()+REFRESH;
+  state=C.saveSuccess(state,values,new Date().toISOString());persist();sendDesktopAlertsAfterSuccess();nextAt=Date.now()+REFRESH;
  }catch(error){const e=weatherError(error,didTimeout);state=C.saveFailure(state,e,new Date().toISOString());persist();nextAt=Date.now()+C.nextRetryMs(state.consecutiveErrors);}
  finally{clearTimeout(timer);busy=false;render();}
 }
@@ -208,7 +323,7 @@ function runAllTests(){
  if(passed!==cases.length)E('testDetails').open=true;
 }
 function saveClockReport(){if(!clockReport)return;exportCsv('T04_mock_clock_KST_day_boundary.csv',['검사 항목','결과','검사 설명'],clockReport.rows.map(x=>[x.case,x.pass?'PASS':'FAIL',x.details]));}
-function init(){E('apiPreview').textContent=C.buildUrl();load();render();
+function init(){E('apiPreview').textContent=C.buildUrl();initWeatherAlerts();load();render();
  E('refreshButton').addEventListener('click',()=>requestLive({manual:true}));
  E('downloadHistory').addEventListener('click',exportHistory);E('downloadJson').addEventListener('click',exportJson);
  E('runAllTests').addEventListener('click',runAllTests);E('runFailureTests').addEventListener('click',failureTest);E('downloadFailureCsv').addEventListener('click',saveFailureReport);
@@ -216,7 +331,7 @@ function init(){E('apiPreview').textContent=C.buildUrl();load();render();
  window.addEventListener('storage',evt=>{if(evt.key===C.STORAGE_KEY){load();render();}});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()>=nextAt&&!busy)requestLive();});
  window.addEventListener('online',()=>{if(!busy&&Date.now()>=nextAt)requestLive();});
- setInterval(()=>{renderStatus();renderMetrics();if(!busy&&document.visibilityState==='visible'&&Date.now()>=nextAt)requestLive();},1000);
+ setInterval(()=>{renderStatus();renderMetrics();renderWeatherAlerts();if(!busy&&document.visibilityState==='visible'&&Date.now()>=nextAt)requestLive();},1000);
  nextAt=Date.now()+REFRESH;requestLive();
 }
 init();
