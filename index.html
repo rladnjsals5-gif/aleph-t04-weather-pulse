@@ -65,6 +65,12 @@
   <div><span>마지막 성공 시각</span><strong id="successTime">—</strong></div>
   <div><span>기준 날짜 · KST</span><strong id="currentKstDate">—</strong></div>
  </section>
+ <section class="panel" id="dataGuide" aria-labelledby="dataGuideTitle">
+  <div class="panel-head"><div><p class="eyebrow">DATA INTERPRETATION / T05 HANDOFF</p><h2 id="dataGuideTitle">날씨 데이터 해석 가이드</h2></div>
+   <span id="dataGuideStatus" class="count-chip" role="status" aria-live="polite">연결 작업 대기</span>
+  </div>
+  <p id="dataGuideDescription" class="panel-intro" aria-live="polite">이 화면의 날씨는 Open-Meteo 기상 모델을 바탕으로 제공됩니다. 관측소 실측값과 차이가 있을 수 있습니다. 출처·서울 기준 위치·조회 시각 및 FRESH·STALE 상태의 자동 연결은 다음 작업 단계에서 완성합니다.</p>
+ </section>
  <div class="dashboard-grid" id="monitoring">
  <section class="panel" aria-label="조회 시계열">
   <div class="panel-head"><div><p class="eyebrow">02 / LIVE FETCH TIMELINE</p><h2>실제 조회값 변화</h2></div><span id="sampleCount" class="count-chip">0회 조회</span></div>
