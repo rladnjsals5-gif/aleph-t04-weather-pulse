@@ -38,7 +38,10 @@ function renderStatus(){
  E('currentKstDate').textContent=C.kstDate(Date.now());
  E('refreshButton').disabled=busy;
  E('headerHealth').textContent=o.kind==='fresh'?'정상 조회':o.kind==='stale'?'STALE · 과거 값':o.kind==='error'?'API 오류':'조회 대기';
- E('heroDataBadge').textContent=o.status;
+ const heroLabels={fresh:'최근 조회 성공',stale:'이전 값 표시 중',error:'아직 받은 값이 없어요',waiting:busy?'조회 중':'첫 조회 대기'};
+ E('heroDataBadge').textContent=heroLabels[o.kind];
+ E('heroRetry').hidden=!['stale','error'].includes(o.kind);
+ E('heroRetry').disabled=busy;
  E('heroDataBadge').className='hero-data-badge '+o.kind;
  document.body.dataset.feed=o.kind;
  const sec=Math.max(0,Math.ceil((nextAt-Date.now())/1000));
@@ -80,8 +83,8 @@ function weatherInfo(code,isDay){
 }
 function renderHero(){
  const data=state.lastSuccess?.values;
- E('heroObservedTime').textContent=data?.providerTime?'API 기준 시각 · '+data.providerTime+' KST':'API 기준 시각 · 조회 전';
- if(!data){E('heroCondition').textContent='실제 날씨 조회 전';E('weatherArtwork').className='weather-artwork neutral cloudy';E('weatherArtworkGlyph').textContent='';return;}
+ E('heroObservedTime').textContent=data?.providerTime?'자료 기준 '+data.providerTime.replace('T',' ')+' KST · 마지막 성공 조회 '+dateLabel(state.lastSuccess.at)+' · 마지막 시도 '+dateLabel(state.lastAttempt):'자료 기준 시각 없음';
+ if(!data){E('heroCondition').textContent=state.lastError?'기온을 불러오지 못했어요':'첫 날씨를 기다리는 중';E('weatherArtwork').className='weather-artwork neutral cloudy';E('weatherArtworkGlyph').textContent='';return;}
  const forecast=Array.isArray(data.hourlyPreview)?data.hourlyPreview:[];
  const daylight=forecast.length?forecast[0].isDay:null;
  const condition=weatherInfo(data.weatherCode,daylight);
@@ -157,14 +160,15 @@ function renderSamples(){
  renderChart();
 }
 function renderDays(){E('dayCount').textContent=state.daily.length+'일';const body=E('dailyRecords');clear(body);
- if(!state.daily.length){const tr=document.createElement('tr');const td=safeText(tr,'td','첫 정상 데이터 조회 후 KST 일별 기록이 생성됩니다.','empty-table');td.colSpan=4;body.append(tr);}else state.daily.slice(-6).reverse().forEach(d=>{const tr=document.createElement('tr');[d.kstDate,C.kstTime(d.firstSuccessAt).slice(0,-4),fmt(d.values.temperature)+' °C','Open-Meteo'].forEach(v=>safeText(tr,'td',v));body.append(tr);});
+ if(!state.daily.length){const tr=document.createElement('tr');const td=safeText(tr,'td','첫 정상 데이터 조회 후 KST 일별 기록이 생성됩니다.','empty-table');td.colSpan=5;body.append(tr);}else state.daily.slice(-6).reverse().forEach(d=>{const tr=document.createElement('tr');[d.kstDate,C.kstTime(d.firstSuccessAt).slice(0,-4),d.values.providerTime?.replace('T',' ')||empty,fmt(d.values.temperature)+' °C','Open-Meteo'].forEach(v=>safeText(tr,'td',v));body.append(tr);});
  const cmp=C.compareDays(state),parent=E('dayCompare');clear(parent);
  if(!cmp){safeText(parent,'div',`실제 KST 날짜 ${state.daily.length}/2일 확보 · 다음 날짜에 다시 방문하여 실제 API를 조회하면 두 날짜를 비교합니다. 가상시계 테스트는 아래에서 별도로 진행합니다.`,'placeholder');return;}
  const wrap=document.createElement('div');wrap.className='day-comparison';
  const a=document.createElement('div');safeText(a,'span',cmp.earlier.kstDate);safeText(a,'strong',fmt(cmp.earlier.values.temperature)+'°C');safeText(a,'span','첫 정상 조회');
  const b=document.createElement('div');safeText(b,'span',cmp.later.kstDate);safeText(b,'strong',fmt(cmp.later.values.temperature)+'°C');safeText(b,'span','첫 정상 조회');
  const arrow=safeText(wrap,'div','→','arrow');wrap.prepend(a);wrap.append(b);
- const detail=document.createElement('div');detail.className='day-change';detail.textContent=`전일 대비 기온 ${cmp.delta.temperature>0?'+':''}${fmt(cmp.delta.temperature)} °C · 습도 ${cmp.delta.humidity>0?'+':''}${cmp.delta.humidity}%p · 풍속 ${cmp.delta.wind>0?'+':''}${fmt(cmp.delta.wind)} m/s`;wrap.append(detail);parent.append(wrap);
+ const detail=document.createElement('div');detail.className='day-change';const daysApart=(Date.parse(cmp.later.kstDate)-Date.parse(cmp.earlier.kstDate))/86400000;
+ detail.textContent=`${daysApart===1?'전날 첫 조회 대비':'이전 기록 대비'} 기온 ${cmp.delta.temperature>0?'+':''}${fmt(cmp.delta.temperature)} °C · 습도 ${cmp.delta.humidity>0?'+':''}${cmp.delta.humidity}%p · 풍속 ${cmp.delta.wind>0?'+':''}${fmt(cmp.delta.wind)} m/s`;wrap.append(detail);parent.append(wrap);
 }
 function renderEvents(){E('errorCount').textContent='오류 '+state.events.filter(x=>x.event==='ERROR').length+'회';const box=E('eventLog');clear(box);if(!state.events.length){safeText(box,'div','기록된 성공 또는 실패 이벤트가 없습니다.','placeholder');return;}
  state.events.slice(-10).reverse().forEach(event=>{const r=document.createElement('div');r.className='event '+(event.event==='ERROR'?'error':'success');safeText(r,'span',C.kstTime(event.at),'event-time');safeText(r,'strong',event.event==='ERROR'?'오류 · '+event.code:'조회 성공','event-type');safeText(r,'span',event.note,'event-desc');box.append(r);});}
@@ -191,7 +195,8 @@ function download(blob,name){const href=URL.createObjectURL(blob),a=document.cre
 function exportCsv(name,header,rows){const csv='\ufeff'+[header,...rows].map(row=>row.map(value=>'"'+String(value??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download(new Blob([csv],{type:'text/csv;charset=utf-8'}),name);}
 function exportHistory(){const rows=state.samples.map(x=>['실제 성공 조회',x.at,x.kstDate,fmt(x.values.temperature),fmt(x.values.humidity,0),fmt(x.values.wind),x.values.source]).concat(state.daily.map(x=>['KST 일별 최초 기록',x.firstSuccessAt,x.kstDate,fmt(x.values.temperature),fmt(x.values.humidity,0),fmt(x.values.wind),x.source]));exportCsv('T04_real_weather_KST_history.csv',['종류','실제 조회 시각 ISO','KST 날짜','기온 °C','습도 %','풍속 m/s','출처'],rows);}
 function exportJson(){const safe={exportedAt:new Date().toISOString(),timezone:C.ZONE,source:C.SOURCE,location:C.GEO.name,sourceUrl:'https://open-meteo.com/en/docs',isRealData:true,state};download(new Blob([JSON.stringify(safe,null,2)],{type:'application/json'}),'T04_real_weather_log.json');}
-function renderTestRows(box,rows){box.replaceChildren();for(const row of rows){const n=document.createElement('div');n.className='test-row '+(row.pass?'':'fail');safeText(n,'strong',(row.pass?'✓ ':'✕ ')+row.case+' · '+(row.pass?'PASS':'FAIL'));safeText(n,'span',row.details);box.append(n);}}
+const scenarioNames={timeout:'응답 지연',unauthorized:'접근 거부',rate:'호출 제한',offline:'오프라인',schema:'응답 형식 변경',recover:'재시도 후 정상 복구'};
+function renderTestRows(box,rows){box.replaceChildren();for(const row of rows){const n=document.createElement('div');n.className='test-row '+(row.pass?'':'fail');safeText(n,'strong',(row.pass?'✓ ':'✕ ')+(scenarioNames[row.case]||row.case)+' · '+(row.pass?'PASS':'FAIL'));safeText(n,'span',row.details);box.append(n);}}
 function failureTest(){realFailureReport=C.simulateFailures();renderTestRows(E('failureResults'),realFailureReport.report);const pass=realFailureReport.report.filter(x=>x.pass).length;E('failureSummary').textContent=`모의 장애 시나리오: ${pass}/${realFailureReport.report.length} PASS · 실제 API 호출 및 실사용 로그 변경 없음`;E('downloadFailureCsv').disabled=false;}
 function saveFailureReport(){if(!realFailureReport)return;exportCsv('T04_failure_fixtures_5types_recovery.csv',['시나리오','결과','검사 설명'],realFailureReport.report.map(x=>[x.case,x.pass?'PASS':'FAIL',x.details]));}
 function clockTest(){clockReport=C.mockClockDemo();const rows=[{case:'같은 KST 날짜 2회',pass:clockReport.afterTwo.daily===1&&clockReport.afterTwo.samples===2,details:`실제 기록과 분리된 모의 시각: 조회 2회 / 일별 ${clockReport.afterTwo.daily}건`},{case:'다음 KST 날짜 1회',pass:clockReport.final.daily===2&&clockReport.final.samples===3,details:`모의 시각: 총 조회 3회 / 서로 다른 일별 ${clockReport.final.daily}건`},{case:'원본 데이터 보호',pass:clockReport.pass,details:'실제 사용자의 LocalStorage는 테스트에서 변경하지 않음'}];clockReport.rows=rows;renderTestRows(E('clockResults'),rows);E('clockSummary').textContent=`가상시계: ${rows.filter(x=>x.pass).length}/${rows.length} PASS · 실제 2일 기록을 대신하지 않음`;E('downloadClockCsv').disabled=false;}
@@ -208,7 +213,8 @@ function runAllTests(){
  if(passed!==cases.length)E('testDetails').open=true;
 }
 function saveClockReport(){if(!clockReport)return;exportCsv('T04_mock_clock_KST_day_boundary.csv',['검사 항목','결과','검사 설명'],clockReport.rows.map(x=>[x.case,x.pass?'PASS':'FAIL',x.details]));}
-function init(){E('apiPreview').textContent=C.buildUrl();load();render();
+function init(){
+ E('heroRetry').addEventListener('click',()=>requestLive({manual:true}));E('apiPreview').textContent=C.buildUrl();load();render();
  E('refreshButton').addEventListener('click',()=>requestLive({manual:true}));
  E('downloadHistory').addEventListener('click',exportHistory);E('downloadJson').addEventListener('click',exportJson);
  E('runAllTests').addEventListener('click',runAllTests);E('runFailureTests').addEventListener('click',failureTest);E('downloadFailureCsv').addEventListener('click',saveFailureReport);

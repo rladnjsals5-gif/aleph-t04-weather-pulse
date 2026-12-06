@@ -27,12 +27,13 @@
 <main id="main">
  <section class="hero" id="today" aria-label="서울의 현재 날씨">
   <div class="hero-copy">
-   <p class="eyebrow"><span class="hero-live-dot" aria-hidden="true"></span> OPEN-METEO · REAL DATA</p>
+   <p class="eyebrow"><span class="hero-live-dot" aria-hidden="true"></span> OPEN-METEO · 서울 현재 날씨</p>
    <p class="hero-location"><span aria-hidden="true">⌖</span> 서울특별시 <span class="location-sub">대한민국 · KST</span></p>
    <div class="hero-temperature"><span id="metricTemperature">--</span><span class="degree">°C</span></div>
    <h1 id="heroCondition">실제 날씨 조회 전</h1>
    <p id="metricTemperatureNote" class="hero-note">↻ 지금 조회를 눌러 실제 기온을 확인하세요.</p>
    <div class="hero-foot"><span id="heroObservedTime">API 기준 시각 · 조회 전</span><span id="heroDataBadge" class="hero-data-badge waiting">대기</span></div>
+   <button id="heroRetry" type="button" class="outline" hidden>다시 조회</button>
   </div>
   <div class="hero-illustration" aria-hidden="true">
    <div class="sky-orbit sky-orbit-one"></div><div class="sky-orbit sky-orbit-two"></div>
@@ -54,7 +55,7 @@
   <article class="metric"><span class="metric-label">강수량 <small>PRECIPITATION</small></span><div class="metric-value"><span id="metricRain">--</span><small>mm</small></div><div class="metric-foot">최근 기상 모델 기준</div></article>
  </section>
  <section class="panel forecast-panel" id="forecast" aria-label="시간별 날씨 예보">
-  <div class="panel-head"><div><p class="eyebrow">02 / HOURLY FORECAST</p><h2>시간별 예보 <span class="forecast-subtitle">다음 6시간</span></h2></div><span class="count-chip">모델 예보 · KST</span></div>
+  <div class="panel-head"><div><p class="eyebrow">02 / HOURLY FORECAST</p><h2>앞으로의 날씨 <span class="forecast-subtitle">다음 6시간</span></h2></div><span class="count-chip">모델 예보 · KST</span></div>
   <div id="hourlyForecast" class="forecast-loading" aria-live="polite">실제 Open-Meteo 응답을 기다리고 있습니다. 예보를 임의로 만들지 않습니다.</div>
   <p id="hourlyForecastNote" class="forecast-note">현재 관측 모델과 별개의 시간별 예보입니다. 정상 API 조회 후 표시됩니다.</p>
  </section>
@@ -67,17 +68,23 @@
  </section>
  <div class="dashboard-grid" id="monitoring">
  <section class="panel" aria-label="조회 시계열">
-  <div class="panel-head"><div><p class="eyebrow">02 / LIVE FETCH TIMELINE</p><h2>실제 조회값 변화</h2></div><span id="sampleCount" class="count-chip">0회 조회</span></div>
-  <p class="panel-intro">같은 날 여러 번 조회한 실제 성공 기록은 누적됩니다. 첫 두 성공 기록의 차이를 확인할 수 있습니다.</p>
+  <div class="panel-head"><div><p class="eyebrow">02 / LIVE FETCH TIMELINE</p><h2>지금까지 조회한 기온</h2></div><span id="sampleCount" class="count-chip">0회 조회</span></div>
+  <p class="panel-intro">같은 날 여러 번 조회한 실제 성공 기록은 누적됩니다. 조회 기록 사이의 차이를 확인할 수 있습니다.</p>
   <div class="linechart" id="lineChart" aria-label="최근 성공 조회값의 기온 추이"><div class="placeholder">아직 표시할 기온 기록이 없습니다.</div></div>
   <div id="sameDayNotice" class="note-line">같은 날짜의 성공 기록을 2건 확보하면 변화량을 보여줍니다.</div>
   <div class="table-scroll"><table><thead><tr><th>실제 조회 시각(KST)</th><th>기온</th><th>습도</th><th>풍속</th><th>결과</th></tr></thead><tbody id="recentSamples"><tr><td colspan="5" class="empty-table">아직 조회한 기록이 없습니다.</td></tr></tbody></table></div>
  </section>
  <section class="panel" id="records" aria-label="KST 날짜별 기록과 변화 비교">
-  <div class="panel-head"><div><p class="eyebrow">03 / DAY-OVER-DAY</p><h2>KST 날짜별 최초 기록</h2></div><span id="dayCount" class="count-chip">0일</span></div>
+  <div class="panel-head"><div><p class="eyebrow">03 / DAY-OVER-DAY</p><h2>날짜별 첫 조회 비교</h2></div><span id="dayCount" class="count-chip">0일</span></div>
   <p class="panel-intro">서로 다른 실제 KST 날짜의 첫 성공 조회값을 1건씩 저장합니다. 동일 날짜 새로고침으로 일별 기록을 늘리지 않습니다.</p>
   <div class="day-over-day" id="dayCompare"><div class="placeholder">서로 다른 KST 날짜의 정상 데이터가 2건 쌓이면 자동 비교합니다.</div></div>
-  <div class="table-scroll"><table><thead><tr><th>KST 날짜</th><th>최초 성공 시각</th><th>기온</th><th>출처</th></tr></thead><tbody id="dailyRecords"><tr><td colspan="4" class="empty-table">일별 기록이 없습니다.</td></tr></tbody></table></div>
+  <div class="table-scroll"><table><thead><tr><th>KST 날짜</th><th>최초 성공 시각</th><th>자료 기준 시각(KST)</th><th>기온</th><th>출처</th></tr></thead><tbody id="dailyRecords"><tr><td colspan="5" class="empty-table">일별 기록이 없습니다.</td></tr></tbody></table></div>
+  <details class="simple-details" id="verifiedDays"><summary>검증에 사용한 실제 기록 2일 보기</summary>
+  <div class="details-inner"><h3>서울 · 2026년 11월</h3><p>제출 당시 화면에 보존된 날짜별 첫 성공값입니다. 조회 시각은 한국 시간입니다.</p>
+  <table><thead><tr><th>조회 날짜</th><th>첫 성공 시각</th><th>기온</th></tr></thead><tbody>
+  <tr><td>11월 28일</td><td>19:05:24</td><td>3.1 °C</td></tr><tr><td>11월 29일</td><td>09:59:29</td><td>0.0 °C</td></tr></tbody></table>
+  <p><strong>전날 첫 조회보다 3.1 °C 하락</strong>　0.0 − 3.1 = −3.1 °C</p>
+  <small>출처: <a href="https://open-meteo.com/en/docs">Open-Meteo 예보 API</a> · T04 제출 증빙 5쪽. 두 시점의 원본 API 자료 기준 시각은 이 기록에서 확인할 수 없습니다.</small></div></details>
   <button id="downloadHistory" type="button" class="outline stretch">↓ 실제 수집 기록 CSV 저장</button>
  </section>
  </div>
@@ -93,7 +100,7 @@
   </section>
 
   <section class="test-section simplified-tests" id="lab" aria-labelledby="test-title">
-   <div class="section-head"><div><p class="eyebrow">05 / SAFETY CHECK</p><h2 id="test-title">앱이 잘 작동하는지 검사</h2></div><span class="test-mode-badge">연습용 검사 · 실제 기록 보존</span></div>
+   <div class="section-head"><div><p class="eyebrow">05 / SAFETY CHECK</p><h2 id="test-title">모의 검사 · 장애와 복구</h2></div><span class="test-mode-badge">연습용 검사 · 실제 기록 보존</span></div>
    <p class="simple-explain">날씨 서비스를 일부러 느리게 하거나 오류가 난 것처럼 <strong>가상 상황을 만들어</strong> 확인합니다. 내 실제 날씨 기록은 변경하지 않습니다.</p>
    <div class="simple-checklist">
     <div class="simple-check-item"><span class="simple-step">①</span><div><strong>인터넷에 문제가 생겨도 괜찮을까?</strong><small>5가지 오류와 복구를 시험하고, 마지막 정상값이 남는지 확인합니다.</small></div></div>
