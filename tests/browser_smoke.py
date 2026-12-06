@@ -27,7 +27,7 @@ def makepage(ctx,prior=None,http=200):
     page.add_style_tag(content=CSS)
     page.add_script_tag(content=CORE)
     page.add_script_tag(content=APP)
-    badge='STALE' if http!=200 and prior is not None else 'FRESH'
+    badge='이전 값 표시 중' if http!=200 and prior is not None else '최신 조회'
     page.wait_for_function('(badge)=>document.querySelector("#statusBadge")?.textContent.includes(badge)',arg=badge,timeout=12000)
     return page
 with sync_playwright() as p:
@@ -45,19 +45,19 @@ with sync_playwright() as p:
     saved=page.evaluate('window.__mockStorage.get("'+KEY+'")')
     page.close()
     page=makepage(context,saved,http=403)
-    results['403_stale_state']=page.locator('#statusBadge').inner_text().startswith('STALE')
+    results['403_stale_state']=page.locator('#statusBadge').inner_text().startswith('이전 값 표시 중')
     results['403_last_value_retained']=page.locator('#metricTemperature').inner_text()=='7.6'
     results['403_event_persisted']='UNAUTHORIZED' in page.locator('#eventLog').inner_text()
     page.screenshot(path=str(ROOT/'evidence'/'MOCK_dashboard_stale_403.png'),full_page=True)
     saved=page.evaluate('window.__mockStorage.get("'+KEY+'")')
     page.close()
     page=makepage(context,saved)
-    results['recovery_to_fresh']=page.locator('#statusBadge').inner_text().startswith('FRESH')
+    results['recovery_to_fresh']=page.locator('#statusBadge').inner_text().startswith('최신 조회')
     results['recovery_didnt_add_fake_date']=page.locator('#dayCount').inner_text()=='1일'
     page.locator('#runFailureTests').click()
-    results['failure_lab_6_pass']='6/6 PASS' in page.locator('#failureSummary').inner_text()
+    results['failure_lab_6_pass']='6/6건 통과' in page.locator('#failureSummary').inner_text()
     page.locator('#runClockTests').click()
-    results['clock_lab_3_pass']='3/3 PASS' in page.locator('#clockSummary').inner_text()
+    results['clock_lab_3_pass']='3/3건 통과' in page.locator('#clockSummary').inner_text()
     page.screenshot(path=str(ROOT/'evidence'/'MOCK_dashboard_test_lab.png'),full_page=True)
     page.close()
     mobile_context=browser.new_context(viewport={'width':390,'height':844},device_scale_factor=1)

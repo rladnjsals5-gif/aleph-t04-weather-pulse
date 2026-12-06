@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#151d51">
-  <meta name="description" content="WEATHER PULSE - 공개 날씨 데이터의 실시간 상태, 오류 복구, KST 기록을 검증하는 대시보드">
-  <title>WEATHER PULSE | T04 실시간 외부 데이터 모니터링</title>
+  <meta name="description" content="서울 날씨기록 - 공개 날씨 데이터의 실시간 상태, 오류 복구, 한국 시간 기록을 검증하는 대시보드">
+  <title>서울 날씨기록 | T04 실시간 외부 데이터 모니터링</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="mobile-theme.css">
   <script defer src="core.js"></script>
@@ -15,20 +15,20 @@
 <a href="#main" class="skip-link">본문으로 바로가기</a>
 <div class="shell">
 <header class="topbar" id="top">
-  <a href="#today" class="brand" aria-label="WEATHER PULSE 홈으로">
+  <a href="#today" class="brand" aria-label="서울 날씨기록 홈으로">
    <div class="brandmark" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-   <div><strong>WEATHER <span>PULSE</span></strong><small>서울의 날씨와 데이터 상태를 한눈에</small></div>
+   <div><strong>서울 <span>날씨기록</span></strong><small>서울의 날씨와 데이터 상태를 한눈에</small></div>
   </a>
   <nav class="top-nav" aria-label="주요 메뉴">
    <a href="#today">홈</a><a href="#forecast">시간별 예보</a><a href="#monitoring">실시간 기록</a><a href="#records">날짜 비교</a><a href="#lab">오류 검증</a>
   </nav>
-  <div class="header-right"><span class="tiny-dot" aria-hidden="true"></span><span id="headerHealth">조회 전</span><span class="divider-vertical"></span><span>SEOUL · KST</span></div>
+  <div class="header-right"><span class="tiny-dot" aria-hidden="true"></span><span id="headerHealth">조회 전</span><span class="divider-vertical"></span><span>서울 · 한국 시간</span></div>
 </header>
 <main id="main">
  <section class="hero" id="today" aria-label="서울의 현재 날씨">
   <div class="hero-copy">
-   <p class="eyebrow"><span class="hero-live-dot" aria-hidden="true"></span> OPEN-METEO · 서울 현재 날씨</p>
-   <p class="hero-location"><span aria-hidden="true">⌖</span> 서울특별시 <span class="location-sub">대한민국 · KST</span></p>
+   <p class="eyebrow"><span class="hero-live-dot" aria-hidden="true"></span> 오픈메테오 · 서울 현재 날씨</p>
+   <p class="hero-location"><span aria-hidden="true">⌖</span> 서울특별시 <span class="location-sub">대한민국 · 한국 시간</span></p>
    <div class="hero-temperature"><span id="metricTemperature">--</span><span class="degree">°C</span></div>
    <h1 id="heroCondition">실제 날씨 조회 전</h1>
    <p id="metricTemperatureNote" class="hero-note">↻ 지금 조회를 눌러 실제 기온을 확인하세요.</p>
@@ -43,53 +43,53 @@
   <p class="hero-disclaimer">현재 날씨는 모델 기반 정보이며, 관측소 실측치가 아닙니다.</p>
  </section>
  <section class="status-panel" aria-label="모니터링 상태">
-  <div class="state-main"><div id="statusIcon" class="state-icon waiting" aria-hidden="true">◷</div><div><span class="section-kicker">SOURCE HEALTH</span><div class="state-title-row"><h2 id="statusTitle">데이터 연결 준비 중</h2><span id="statusBadge" class="state-badge waiting">대기</span></div><p id="statusDescription">실제 API로 데이터를 조회하여 상태를 확인합니다.</p></div></div>
+  <div class="state-main"><div id="statusIcon" class="state-icon waiting" aria-hidden="true">◷</div><div><span class="section-kicker">조회 상태</span><div class="state-title-row"><h2 id="statusTitle">데이터 연결 준비 중</h2><span id="statusBadge" class="state-badge waiting">대기</span></div><p id="statusDescription">실제 API로 데이터를 조회하여 상태를 확인합니다.</p></div></div>
   <div class="state-controls"><button id="refreshButton" class="primary" type="button">↻ 지금 조회</button><span class="small-note" id="refreshCountdown">다음 자동 조회 대기 중</span></div>
  </section>
- <div class="section-head metrics-head"><div><p class="eyebrow">01 / REAL WEATHER DATA</p><h2>현재 날씨 지표</h2></div><p>실제 API 응답 기준 · 기온은 위 카드에 표시</p></div>
+ <div class="section-head metrics-head"><div><h2>현재 날씨 지표</h2></div><p>실제 API 응답 기준 · 기온은 위 카드에 표시</p></div>
  <section class="metric-grid" aria-label="현재 데이터 지표">
   
-  <article class="metric"><span class="metric-label">체감온도 <small>FEELS LIKE</small></span><div class="metric-value"><span id="metricFeels">--</span><small>°C</small></div><div class="metric-foot">모델 기반 체감온도</div></article>
-  <article class="metric"><span class="metric-label">상대 습도 <small>HUMIDITY</small></span><div class="metric-value"><span id="metricHumidity">--</span><small>%</small></div><div class="metric-foot">대기 중 상대 습도</div></article>
-  <article class="metric"><span class="metric-label">풍속 <small>WIND</small></span><div class="metric-value"><span id="metricWind">--</span><small>m/s</small></div><div class="metric-foot">지상 10m 기준</div></article>
-  <article class="metric"><span class="metric-label">강수량 <small>PRECIPITATION</small></span><div class="metric-value"><span id="metricRain">--</span><small>mm</small></div><div class="metric-foot">최근 기상 모델 기준</div></article>
+  <article class="metric"><span class="metric-label">체감온도</span><div class="metric-value"><span id="metricFeels">--</span><small>°C</small></div><div class="metric-foot">모델 기반 체감온도</div></article>
+  <article class="metric"><span class="metric-label">상대 습도</span><div class="metric-value"><span id="metricHumidity">--</span><small>%</small></div><div class="metric-foot">대기 중 상대 습도</div></article>
+  <article class="metric"><span class="metric-label">풍속</span><div class="metric-value"><span id="metricWind">--</span><small>m/s</small></div><div class="metric-foot">지상 10m 기준</div></article>
+  <article class="metric"><span class="metric-label">강수량</span><div class="metric-value"><span id="metricRain">--</span><small>mm</small></div><div class="metric-foot">최근 기상 모델 기준</div></article>
  </section>
  <section class="panel forecast-panel" id="forecast" aria-label="시간별 날씨 예보">
-  <div class="panel-head"><div><p class="eyebrow">02 / HOURLY FORECAST</p><h2>앞으로의 날씨 <span class="forecast-subtitle">다음 6시간</span></h2></div><span class="count-chip">모델 예보 · KST</span></div>
-  <div id="hourlyForecast" class="forecast-loading" aria-live="polite">실제 Open-Meteo 응답을 기다리고 있습니다. 예보를 임의로 만들지 않습니다.</div>
+  <div class="panel-head"><div><h2>앞으로의 날씨 <span class="forecast-subtitle">다음 6시간</span></h2></div><span class="count-chip">모델 예보 · 한국 시간</span></div>
+  <div id="hourlyForecast" class="forecast-loading" aria-live="polite">실제 오픈메테오 응답을 기다리고 있습니다. 예보를 임의로 만들지 않습니다.</div>
   <p id="hourlyForecastNote" class="forecast-note">현재 관측 모델과 별개의 시간별 예보입니다. 정상 API 조회 후 표시됩니다.</p>
  </section>
  <section class="stats-bar" aria-label="수집 메타데이터">
-  <div><span>데이터 출처</span><strong><a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener noreferrer">Open-Meteo ↗</a></strong></div>
+  <div><span>데이터 출처</span><strong><a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener noreferrer">오픈메테오 ↗</a></strong></div>
   <div><span>API 기준 시각</span><strong id="providerTime">—</strong></div>
   <div><span>마지막 조회 시각</span><strong id="attemptTime">—</strong></div>
   <div><span>마지막 성공 시각</span><strong id="successTime">—</strong></div>
-  <div><span>기준 날짜 · KST</span><strong id="currentKstDate">—</strong></div>
+  <div><span>기준 날짜 · 한국 시간</span><strong id="currentKstDate">—</strong></div>
  </section>
  <div class="dashboard-grid" id="monitoring">
  <section class="panel" aria-label="조회 시계열">
-  <div class="panel-head"><div><p class="eyebrow">02 / LIVE FETCH TIMELINE</p><h2>지금까지 조회한 기온</h2></div><span id="sampleCount" class="count-chip">0회 조회</span></div>
+  <div class="panel-head"><div><h2>지금까지 조회한 기온</h2></div><span id="sampleCount" class="count-chip">0회 조회</span></div>
   <p class="panel-intro">같은 날 여러 번 조회한 실제 성공 기록은 누적됩니다. 조회 기록 사이의 차이를 확인할 수 있습니다.</p>
   <div class="linechart" id="lineChart" aria-label="최근 성공 조회값의 기온 추이"><div class="placeholder">아직 표시할 기온 기록이 없습니다.</div></div>
   <div id="sameDayNotice" class="note-line">같은 날짜의 성공 기록을 2건 확보하면 변화량을 보여줍니다.</div>
-  <div class="table-scroll"><table><thead><tr><th>실제 조회 시각(KST)</th><th>기온</th><th>습도</th><th>풍속</th><th>결과</th></tr></thead><tbody id="recentSamples"><tr><td colspan="5" class="empty-table">아직 조회한 기록이 없습니다.</td></tr></tbody></table></div>
+  <div class="table-scroll"><table><thead><tr><th>실제 조회 시각(한국 시간)</th><th>기온</th><th>습도</th><th>풍속</th><th>결과</th></tr></thead><tbody id="recentSamples"><tr><td colspan="5" class="empty-table">아직 조회한 기록이 없습니다.</td></tr></tbody></table></div>
  </section>
- <section class="panel" id="records" aria-label="KST 날짜별 기록과 변화 비교">
-  <div class="panel-head"><div><p class="eyebrow">03 / DAY-OVER-DAY</p><h2>날짜별 첫 조회 비교</h2></div><span id="dayCount" class="count-chip">0일</span></div>
-  <p class="panel-intro">서로 다른 실제 KST 날짜의 첫 성공 조회값을 1건씩 저장합니다. 동일 날짜 새로고침으로 일별 기록을 늘리지 않습니다.</p>
-  <div class="day-over-day" id="dayCompare"><div class="placeholder">서로 다른 KST 날짜의 정상 데이터가 2건 쌓이면 자동 비교합니다.</div></div>
-  <div class="table-scroll"><table><thead><tr><th>KST 날짜</th><th>최초 성공 시각</th><th>자료 기준 시각(KST)</th><th>기온</th><th>출처</th></tr></thead><tbody id="dailyRecords"><tr><td colspan="5" class="empty-table">일별 기록이 없습니다.</td></tr></tbody></table></div>
+ <section class="panel" id="records" aria-label="날짜(한국 시간)별 기록과 변화 비교">
+  <div class="panel-head"><div><h2>날짜별 첫 조회 비교</h2></div><span id="dayCount" class="count-chip">0일</span></div>
+  <p class="panel-intro">서로 다른 실제 날짜(한국 시간)의 첫 성공 조회값을 1건씩 저장합니다. 동일 날짜 새로고침으로 일별 기록을 늘리지 않습니다.</p>
+  <div class="day-over-day" id="dayCompare"><div class="placeholder">서로 다른 날짜(한국 시간)의 정상 데이터가 2건 쌓이면 자동 비교합니다.</div></div>
+  <div class="table-scroll"><table><thead><tr><th>날짜(한국 시간)</th><th>최초 성공 시각</th><th>자료 기준 시각(한국 시간)</th><th>기온</th><th>출처</th></tr></thead><tbody id="dailyRecords"><tr><td colspan="5" class="empty-table">일별 기록이 없습니다.</td></tr></tbody></table></div>
   <details class="simple-details" id="verifiedDays"><summary>검증에 사용한 실제 기록 2일 보기</summary>
   <div class="details-inner"><h3>서울 · 2026년 11월</h3><p>제출 당시 화면에 보존된 날짜별 첫 성공값입니다. 조회 시각은 한국 시간입니다.</p>
   <table><thead><tr><th>조회 날짜</th><th>첫 성공 시각</th><th>기온</th></tr></thead><tbody>
   <tr><td>11월 28일</td><td>19:05:24</td><td>3.1 °C</td></tr><tr><td>11월 29일</td><td>09:59:29</td><td>0.0 °C</td></tr></tbody></table>
   <p><strong>전날 첫 조회보다 3.1 °C 하락</strong>　0.0 − 3.1 = −3.1 °C</p>
-  <small>출처: <a href="https://open-meteo.com/en/docs">Open-Meteo 예보 API</a> · T04 제출 증빙 5쪽. 두 시점의 원본 API 자료 기준 시각은 이 기록에서 확인할 수 없습니다.</small></div></details>
+  <small>출처: <a href="https://open-meteo.com/en/docs">오픈메테오 예보 API</a> · T04 제출 증빙 5쪽. 두 시점의 원본 API 자료 기준 시각은 이 기록에서 확인할 수 없습니다.</small></div></details>
   <button id="downloadHistory" type="button" class="outline stretch">↓ 실제 수집 기록 CSV 저장</button>
  </section>
  </div>
  <section class="panel audit-panel simplified-panel" aria-label="실제 조회 상태 기록">
-   <div class="panel-head"><div><p class="eyebrow">04 / CONNECTION HISTORY</p><h2>연결 기록</h2></div><span class="count-chip" id="errorCount">오류 0회</span></div>
+   <div class="panel-head"><div><h2>연결 기록</h2></div><span class="count-chip" id="errorCount">오류 0회</span></div>
    <p class="simple-explain">날씨 정보를 가져올 때 성공했는지, 오류가 났는지 기록합니다. 오류가 나도 마지막 정상 날씨는 지우지 않습니다.</p>
    <details class="simple-details">
     <summary>조회 및 오류 기록 자세히 보기 <span class="summary-hint">눌러서 펼치기</span></summary>
@@ -100,7 +100,7 @@
   </section>
 
   <section class="test-section simplified-tests" id="lab" aria-labelledby="test-title">
-   <div class="section-head"><div><p class="eyebrow">05 / SAFETY CHECK</p><h2 id="test-title">모의 검사 · 장애와 복구</h2></div><span class="test-mode-badge">연습용 검사 · 실제 기록 보존</span></div>
+   <div class="section-head"><div><h2 id="test-title">모의 검사 · 장애와 복구</h2></div><span class="test-mode-badge">연습용 검사 · 실제 기록 보존</span></div>
    <p class="simple-explain">날씨 서비스를 일부러 느리게 하거나 오류가 난 것처럼 <strong>가상 상황을 만들어</strong> 확인합니다. 내 실제 날씨 기록은 변경하지 않습니다.</p>
    <div class="simple-checklist">
     <div class="simple-check-item"><span class="simple-step">①</span><div><strong>인터넷에 문제가 생겨도 괜찮을까?</strong><small>5가지 오류와 복구를 시험하고, 마지막 정상값이 남는지 확인합니다.</small></div></div>
@@ -129,28 +129,28 @@
        <button id="downloadClockCsv" type="button" class="outline stretch" disabled>↓ 날짜 검사 CSV 저장</button>
       </div>
      </div>
-     <p class="small-help">이 검사는 정해진 예시 데이터로 실행됩니다. <strong>실제 서로 다른 KST 날짜 2일의 조회 기록</strong>은 별도로 모아야 합니다.</p>
+     <p class="small-help">이 검사는 정해진 예시 데이터로 실행됩니다. <strong>실제 서로 다른 날짜(한국 시간) 2일의 조회 기록</strong>은 별도로 모아야 합니다.</p>
     </div>
    </details>
   </section>
 
   <section class="security-panel simplified-security" id="security" aria-labelledby="security-title">
-   <div class="section-head"><div><p class="eyebrow">06 / DATA & PRIVACY</p><h2 id="security-title">날씨 데이터는 어디서 올까요?</h2></div><span class="test-mode-badge neutral">API 키 불필요</span></div>
+   <div class="section-head"><div><h2 id="security-title">날씨 데이터는 어디서 올까요?</h2></div><span class="test-mode-badge neutral">API 키 불필요</span></div>
    <div class="source-summary"><span class="source-symbol" aria-hidden="true">☁</span>
-    <div><strong>Open-Meteo의 공개 날씨 데이터</strong><p>회원가입이나 비밀키 없이 HTTPS로 가져옵니다. 조회한 날씨와 시각은 <strong>내 브라우저에만 저장</strong>됩니다.</p></div>
+    <div><strong>오픈메테오의 공개 날씨 데이터</strong><p>회원가입이나 비밀키 없이 HTTPS로 가져옵니다. 조회한 날씨와 시각은 <strong>내 브라우저에만 저장</strong>됩니다.</p></div>
    </div>
    <details class="simple-details security-details">
     <summary>출처·비밀키·저장 방법 자세히 보기 <span class="summary-hint">펼치기</span></summary>
     <div class="details-inner">
      <div class="security-grid">
-      <div><h3>① 어디에서 날씨를 받아오나요?</h3><p>브라우저가 Open-Meteo의 공개 API에 직접 요청합니다. 날씨 수치는 관측소 실측값이 아니라 모델 기반 추정값입니다.</p><code id="apiPreview">https://api.open-meteo.com/v1/forecast</code></div>
-      <div><h3>② 비밀키가 새어 나가지는 않나요?</h3><p>이 서비스는 API 키가 필요하지 않습니다. Chrome에서 F12 → Network → <code>forecast</code>로 실제 요청 URL과 헤더를 확인할 수 있습니다.</p><p>이용 조건: 비상업·출처 표시 · <a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener noreferrer">Open-Meteo 이용 약관 ↗</a></p></div>
-      <div><h3>③ 기록은 어디에 남나요?</h3><p>온도와 조회 시각 등의 공개 날씨 정보를 브라우저의 LocalStorage에 저장합니다. 이름·연락처·비밀번호는 수집하지 않습니다.</p><button id="downloadJson" type="button" class="outline">↓ 내 날씨 기록 JSON 백업</button></div>
+      <div><h3>① 어디에서 날씨를 받아오나요?</h3><p>브라우저가 오픈메테오의 공개 API에 직접 요청합니다. 날씨 수치는 관측소 실측값이 아니라 모델 기반 추정값입니다.</p><code id="apiPreview">https://api.open-meteo.com/v1/forecast</code></div>
+      <div><h3>② 비밀키가 새어 나가지는 않나요?</h3><p>이 서비스는 API 키가 필요하지 않습니다. 크롬에서 F12 → 네트워크 → <code>forecast</code>로 실제 요청 URL과 헤더를 확인할 수 있습니다.</p><p>이용 조건: 비상업·출처 표시 · <a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener noreferrer">오픈메테오 이용 약관 ↗</a></p></div>
+      <div><h3>③ 기록은 어디에 남나요?</h3><p>온도와 조회 시각 등의 공개 날씨 정보를 브라우저의 로컬 저장소에 저장합니다. 이름·연락처·비밀번호는 수집하지 않습니다.</p><button id="downloadJson" type="button" class="outline">↓ 내 날씨 기록 JSON 백업</button></div>
      </div>
     </div>
    </details>
   </section>
-  <footer><div><strong>WEATHER PULSE</strong><p>SKT ALEPH · T04 · public data monitor · client-side only</p></div><div class="footer-links"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data by Open-Meteo.com · CC BY 4.0 ↗</a><span>Asia/Seoul (KST) · 교육용 비상업 프로젝트</span></div></footer>
+  <footer><div><strong>서울 날씨기록</strong><p>SKT ALEPH · T04 · 공개 데이터 모니터링 · 브라우저에서 실행</p></div><div class="footer-links"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">날씨 자료 제공 오픈메테오 · CC BY 4.0 ↗</a><span>한국 표준시 · 교육용 비상업 프로젝트</span></div></footer>
 </main>
 <nav class="bottom-nav" aria-label="모바일 빠른 메뉴">
  <a href="#today"><span aria-hidden="true">⌂</span>홈</a>
